@@ -517,10 +517,11 @@
           <!-- Display Mode Switcher for Current Slide -->
           <div class="p-2.5 rounded-xl border" style="border-color: var(--border-gold); background: var(--bg-surface);">
             <div class="text-[11px] font-bold mb-2" style="color: var(--text-muted);">وضع عرض الشاشة الحالية • Stage Mode</div>
-            <div class="grid grid-cols-3 gap-1 p-1 rounded-lg" style="background: rgba(0,0,0,0.2);">
-              <button type="button" data-display-mode="content" class="seg-btn py-1.5 rounded-md text-[11px] font-semibold cursor-pointer transition">المحتوى فقط</button>
-              <button type="button" data-display-mode="split" class="seg-btn py-1.5 rounded-md text-[11px] font-semibold cursor-pointer transition">محتوى + مؤقت</button>
-              <button type="button" data-display-mode="timer" class="seg-btn py-1.5 rounded-md text-[11px] font-semibold cursor-pointer transition">مؤقت كبير</button>
+            <div class="grid grid-cols-4 gap-1 p-1 rounded-lg" style="background: rgba(0,0,0,0.2);">
+              <button type="button" data-display-mode="content" class="seg-btn py-1.5 rounded-md text-[10px] font-semibold cursor-pointer transition">محتوى</button>
+              <button type="button" data-display-mode="split" class="seg-btn py-1.5 rounded-md text-[10px] font-semibold cursor-pointer transition">+ مؤقت</button>
+              <button type="button" data-display-mode="timer" class="seg-btn py-1.5 rounded-md text-[10px] font-semibold cursor-pointer transition">مؤقت كبير</button>
+              <button type="button" data-display-mode="quiz" class="seg-btn py-1.5 rounded-md text-[10px] font-semibold cursor-pointer transition">مسابقة شاملة</button>
             </div>
           </div>
 
@@ -537,15 +538,25 @@
             </div>
           </div>
 
-          <!-- Add / Edit Custom Screen Form -->
-          <div id="add-screen-card" class="hidden p-3 rounded-xl border space-y-2.5" style="border-color: var(--accent); background: rgba(0,0,0,0.22);">
+          <!-- Add / Edit ANY Slide Form (Supports Multi-Widget + Insert Position!) -->
+          <div id="add-screen-card" class="hidden p-3 rounded-xl border space-y-2.5" style="border-color: var(--accent); background: rgba(0,0,0,0.28);">
             <div class="flex items-center justify-between">
               <span id="add-screen-form-title" class="text-xs font-extrabold" style="color: var(--accent-bright);">إضافة شاشة جديدة</span>
               <button id="btn-cancel-add-screen" type="button" class="text-[11px] cursor-pointer" style="color: var(--text-muted);">إلغاء</button>
             </div>
             <input id="inp-new-screen-title" type="text" placeholder="عنوان الشاشة (مثال: جولة المراجعة)" class="w-full px-3 py-1.5 rounded-lg border text-xs font-bold bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--text-primary);" />
-            <input id="inp-new-screen-sub" type="text" placeholder="العنوان الفرعي (اختياري)" class="w-full px-3 py-1.5 rounded-lg border text-xs bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--text-primary);" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="inp-new-screen-sub" type="text" placeholder="العنوان الفرعي" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--text-primary);" />
+              <input id="inp-new-screen-badge" type="text" placeholder="الوسم (مثال: جولة 3)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--text-primary);" />
+            </div>
             <textarea id="inp-new-screen-rules" rows="3" placeholder="القواعد أو النقاط — كل سطر يظهر كبند مستقل (اختياري)" class="w-full px-3 py-1.5 rounded-lg border text-xs bg-transparent outline-none resize-none" style="border-color: var(--border-gold); color: var(--text-primary);"></textarea>
+
+            <!-- Insert Position (only shown when adding a new slide) -->
+            <div id="wrap-insert-pos">
+              <label class="block text-[10px] mb-0.5 font-bold" style="color: var(--text-muted);">موضع إدراج الشاشة الجديدة</label>
+              <select id="sel-insert-pos" class="w-full px-2 py-1.5 rounded-lg border text-[11px] font-bold outline-none" style="border-color: var(--border-gold); background: var(--panel-bg); color: var(--text-primary);"></select>
+            </div>
+
             <div class="grid grid-cols-3 gap-1.5">
               <div>
                 <label class="block text-[10px] mb-0.5" style="color: var(--text-muted);">دقائق</label>
@@ -561,13 +572,32 @@
                   <option value="content">المحتوى</option>
                   <option value="split">مع مؤقت</option>
                   <option value="timer">مؤقت كبير</option>
+                  <option value="quiz">لوحة كاملة</option>
                 </select>
               </div>
             </div>
-            <label class="flex items-center justify-between text-[11px] cursor-pointer">
-              <span>إظهار عدّاد الأسئلة (أخضر/أحمر) في هذه الشاشة</span>
-              <input id="chk-new-screen-tracker" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
-            </label>
+
+            <!-- Multi-Option Widgets (Combine MULTIPLE features on ONE slide!) -->
+            <div class="p-2 rounded-lg border space-y-1.5" style="border-color: var(--border-gold); background: rgba(255,255,255,0.03);">
+              <div class="text-[10px] font-extrabold" style="color: var(--accent-bright);">خيارات مدمجة في نفس الشاشة (اختر أكثر من خيار):</div>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer">
+                <span>⏱ مؤقت تنازلي (Timer)</span>
+                <input id="chk-opt-timer" type="checkbox" checked class="accent-amber-500 w-3.5 h-3.5" />
+              </label>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer">
+                <span>🏆 لوحة النقاط المباشرة (Scoreboard)</span>
+                <input id="chk-opt-scoreboard" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
+              </label>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer">
+                <span>🔢 رقم السؤال وعدّاد الصح/الخطأ</span>
+                <input id="chk-opt-qnum" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
+              </label>
+              <label class="flex items-center justify-between text-[11px] cursor-pointer">
+                <span>👤 إظهار شريط اسم المتسابق</span>
+                <input id="chk-opt-participant" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
+              </label>
+            </div>
+
             <button id="btn-save-new-screen" type="button" class="w-full py-2 rounded-lg text-xs font-extrabold cursor-pointer transition hover:opacity-90" style="background: var(--accent); color: #16100a;">
               حفظ الشاشة
             </button>
@@ -659,6 +689,56 @@
 
         <!-- TAB 3: LIVE ROUND TOOLS -->
         <div id="tab-live" class="admin-tab-panel hidden space-y-3">
+          <!-- LIVE SCOREBOARD & AUTO-SCORING ENGINE -->
+          <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--accent); background: var(--bg-surface);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold" style="color: var(--accent-bright);">🏆 لوحة النقاط والتصحيح المباشر</span>
+              <button id="btn-score-reset-all" type="button" class="text-[10px] underline cursor-pointer" style="color: var(--accent);">تصفير النقاط</button>
+            </div>
+
+            <!-- Points Per Answer Settings -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <div>
+                <label class="block text-[9px] mb-0.5" style="color: var(--text-muted);">نقاط الصح</label>
+                <input id="inp-pts-correct" type="number" min="0" max="100" value="5" class="w-full px-2 py-1 rounded-lg border text-xs font-black num-ltr bg-transparent outline-none" style="border-color: var(--border-gold); color: #6ee7b7;" />
+              </div>
+              <div>
+                <label class="block text-[9px] mb-0.5" style="color: var(--text-muted);">خصم الخطأ</label>
+                <input id="inp-pts-wrong" type="number" min="0" max="100" value="0" class="w-full px-2 py-1 rounded-lg border text-xs font-black num-ltr bg-transparent outline-none" style="border-color: var(--border-gold); color: #fca5a5;" />
+              </div>
+              <div>
+                <label class="block text-[9px] mb-0.5" style="color: var(--text-muted);">رقم السؤال</label>
+                <input id="inp-quiz-qnum" type="number" min="1" max="999" value="1" class="w-full px-2 py-1 rounded-lg border text-xs font-black num-ltr bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--accent-bright);" />
+              </div>
+            </div>
+
+            <!-- One-Click Right / Wrong / Skip Scoring -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btn-quiz-answer-right" type="button" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold cursor-pointer transition">
+                صحيح <span id="lbl-pts-plus" class="num-ltr">+5</span> ✓
+              </button>
+              <button id="btn-quiz-answer-wrong" type="button" class="py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-extrabold cursor-pointer transition">
+                خطأ ✗
+              </button>
+              <button id="btn-quiz-answer-skip" type="button" class="py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-extrabold cursor-pointer transition">
+                تجاوز ↺
+              </button>
+            </div>
+
+            <!-- Teams / Contestants List -->
+            <div id="adm-teams-list" class="space-y-1.5"></div>
+
+            <!-- Add New Team / Contestant -->
+            <div class="flex items-center gap-1.5 pt-1">
+              <input id="inp-add-team-name" type="text" placeholder="إضافة متسابق أو فريق..." class="flex-1 px-2.5 py-1.5 rounded-lg border text-[11px] bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--text-primary);" />
+              <button id="btn-add-team" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer shrink-0" style="background: var(--accent); color: #16100a;">+ إضافة</button>
+            </div>
+
+            <button id="btn-open-quiz-mode" type="button" class="w-full py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer transition hover:opacity-85" style="border-color: var(--accent); color: var(--accent-bright);">
+              عرض لوحة المسابقة الشاملة (مؤقت + نقاط + سؤال)
+            </button>
+          </div>
+
           <!-- Participant Name -->
           <div class="p-3 rounded-xl border space-y-2" style="border-color: var(--border-gold); background: var(--bg-surface);">
             <div class="flex items-center justify-between">
@@ -813,6 +893,9 @@
             </label>
             <button id="btn-trigger-fullscreen" type="button" class="w-full py-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer" style="border-color: var(--border-gold); color: var(--accent-bright);">
               <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> ملء الشاشة (Full Screen)
+            </button>
+            <button id="btn-reset-default-slides" type="button" class="w-full py-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer" style="border-color: rgba(239,68,68,0.45); color: #fca5a5;">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> استعادة الشرائح الافتراضية (ملف PDF)
             </button>
           </div>
 
@@ -1029,8 +1112,17 @@
       trackerOnAllSlides: false,
       whoamiCount: 0,
       whoamiStatus: Array(15).fill('pending'), // pending | correct | wrong | neutral
-      customScreens: [], // [{ id, badge, title, subtitle, type, sectionTag, defaultTimer, defaultMode, rules, tracker }]
+      slides: null, // unified editable array seeded from SLIDES
+      customScreens: [], // legacy migration
       finalVerdict: null, // { type: 'correct' | 'wrong', answer: '' }
+      pointsPerCorrect: 5,
+      penaltyPerWrong: 0,
+      quizQuestionNum: 1,
+      activeTeamId: 't1',
+      teams: [
+        { id: 't1', name: 'الفريق الأول', score: 0, correct: 0, wrong: 0 },
+        { id: 't2', name: 'الفريق الثاني', score: 0, correct: 0, wrong: 0 }
+      ],
       speedStatus: ['pending', 'pending', 'pending', 'pending', 'pending', 'pending', 'pending', 'pending'], // pending | correct | skip | wrong
       customTitle: 'استراحة قصيرة',
       customBody: 'نستأنف المسابقة بعد قليل إن شاء الله',
@@ -1385,9 +1477,28 @@
     /* ============================================================
        RENDERING STAGE & ADMIN
        ============================================================ */
+    function cloneDefaultSlides() {
+      return JSON.parse(JSON.stringify(SLIDES));
+    }
+
+    function ensureSlidesInit() {
+      if (!Array.isArray(state.slides) || state.slides.length === 0) {
+        const legacy = Array.isArray(state.customScreens) ? state.customScreens : [];
+        state.slides = cloneDefaultSlides().concat(legacy);
+        state.customScreens = [];
+      }
+      if (!Array.isArray(state.teams) || state.teams.length === 0) {
+        state.teams = [
+          { id: 't1', name: 'الفريق الأول', score: 0, correct: 0, wrong: 0 },
+          { id: 't2', name: 'الفريق الثاني', score: 0, correct: 0, wrong: 0 }
+        ];
+        state.activeTeamId = 't1';
+      }
+    }
+
     function getSlides() {
-      const custom = Array.isArray(state.customScreens) ? state.customScreens : [];
-      return SLIDES.concat(custom);
+      ensureSlidesInit();
+      return state.slides;
     }
 
     function selectSlide(idx, autoResetTimer = true) {
@@ -1486,6 +1597,83 @@
       if (blackout) blackout.classList.toggle('active', state.blackout);
 
       const animClass = animate ? 'animate-stage-in' : '';
+
+      // ALL-IN-ONE QUIZ DASHBOARD MODE (Timer + Live Scoreboard + Question # + Red/Green Pills!)
+      const hasQuizWidgets = slide.widgets && (slide.widgets.scoreboard || slide.widgets.questionCounter);
+      if (state.displayMode === 'quiz' || (state.displayMode === 'content' && slide.defaultMode === 'quiz') || (state.displayMode === 'split' && hasQuizWidgets)) {
+        const w = slide.widgets || { timer: true, scoreboard: true, questionCounter: true };
+        const showTimer = w.timer !== false;
+        const showScore = w.scoreboard !== false;
+        const showQ = w.questionCounter !== false;
+        const trackerHtml = renderActiveTrackerOnStage(Object.assign({}, slide, { tracker: showQ ? 'whoami' : undefined }), showQ);
+        root.innerHTML = `
+          <div class="w-full max-w-6xl flex flex-col items-center gap-4 md:gap-5 ${animClass}">
+            <div class="w-full flex flex-wrap items-center justify-between gap-3 px-2">
+              <div class="flex items-center gap-3">
+                <h1 class="font-ruqaa text-3xl md:text-5xl gold-gradient-text leading-tight">${escapeHtml(slide.title)}</h1>
+                ${slide.subtitle ? `<span class="hidden md:inline-block text-sm font-bold" style="color: var(--text-muted);">• ${escapeHtml(slide.subtitle)}</span>` : ''}
+              </div>
+              ${showQ ? `
+                <div class="stage-glass px-5 py-2 rounded-full border flex items-center gap-2.5" style="border-color: var(--border-gold-strong);">
+                  <span class="text-xs md:text-sm font-bold" style="color: var(--text-muted);">السؤال الحالي</span>
+                  <span class="font-cairo font-black text-2xl md:text-3xl num-ltr" style="color: var(--accent-bright);">${state.quizQuestionNum || 1}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="w-full grid grid-cols-1 ${showTimer && showScore ? 'lg:grid-cols-12' : ''} gap-4 md:gap-5 items-center">
+              ${showTimer ? `
+                <div class="${showScore ? 'lg:col-span-5' : 'max-w-md mx-auto'} flex flex-col items-center justify-center">
+                  <div id="stage-timer-wrap" class="relative flex items-center justify-center w-[min(56vw,250px)] h-[min(56vw,250px)] md:w-[275px] md:h-[275px]">
+                    <svg class="absolute inset-0 w-full h-full -rotate-90 drop-shadow-2xl" viewBox="0 0 320 320">
+                      <circle cx="160" cy="160" r="138" fill="rgba(0,0,0,0.24)" stroke="var(--border-gold)" stroke-width="10" stroke-opacity="0.35"/>
+                      <circle id="stage-ring-progress" cx="160" cy="160" r="138" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" style="transition: stroke-dashoffset 0.25s linear, stroke 0.3s ease;" />
+                    </svg>
+                    <div class="relative z-10 flex flex-col items-center justify-center">
+                      <div id="stage-timer-digits" class="font-cairo font-black text-5xl md:text-6xl num-ltr tracking-tight" style="color: var(--accent-bright);">05:00</div>
+                      <div id="stage-timer-sub" class="text-xs md:text-sm font-bold mt-1" style="color: var(--text-muted);">جاهز للبدء</div>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${showScore ? `
+                <div class="${showTimer ? 'lg:col-span-7' : 'max-w-4xl mx-auto w-full'} space-y-3">
+                  <div class="flex items-center justify-between px-1">
+                    <span class="text-xs md:text-sm font-bold" style="color: var(--accent);">🏆 لوحة النقاط المباشرة</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border" style="border-color: var(--border-gold); color: var(--text-secondary);">+${state.pointsPerCorrect} لكل إجابة صحيحة</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${state.teams.map((t) => {
+                      const isActive = t.id === state.activeTeamId;
+                      return `
+                        <div class="stage-glass rounded-2xl p-4 md:p-5 border-2 transition-all flex items-center justify-between gap-3 ${isActive ? 'animate-pulse-glow' : ''}" style="border-color: ${isActive ? 'var(--accent)' : 'var(--border-gold)'};">
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                              ${isActive ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>` : ''}
+                              <div class="font-cairo font-extrabold text-lg md:text-xl truncate" style="color: var(--text-primary);">${escapeHtml(t.name)}</div>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1.5 text-[11px] font-bold num-ltr">
+                              <span class="text-emerald-400">✓ ${t.correct || 0}</span>
+                              <span class="text-rose-400">✗ ${t.wrong || 0}</span>
+                            </div>
+                          </div>
+                          <div class="font-cairo font-black text-4xl md:text-5xl num-ltr shrink-0" style="color: ${isActive ? 'var(--accent-bright)' : 'var(--text-secondary)'};">${t.score || 0}</div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            ${trackerHtml ? `<div class="w-full flex justify-center">${trackerHtml}</div>` : ''}
+          </div>
+        `;
+        syncTimerVisuals();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
 
       // FOCUS BIG TIMER MODE (Available on EVERY section!)
       if (state.displayMode === 'timer') {
@@ -1708,11 +1896,11 @@
       `;
     }
 
-    function renderActiveTrackerOnStage(slide) {
+    function renderActiveTrackerOnStage(slide, forceShow = false) {
       const statuses = Array.isArray(state.whoamiStatus) && state.whoamiStatus.length === 15
         ? state.whoamiStatus
         : Array(15).fill('pending');
-      const showQuizTracker = state.showWhoamiTracker && (slide.tracker === 'whoami' || state.trackerOnAllSlides);
+      const showQuizTracker = forceShow || (state.showWhoamiTracker && (slide.tracker === 'whoami' || state.trackerOnAllSlides || (slide.widgets && slide.widgets.questionCounter)));
       if (showQuizTracker) {
         const greenCount = statuses.filter(x => x === 'correct').length;
         const redCount = statuses.filter(x => x === 'wrong').length;
@@ -1758,51 +1946,149 @@
       if (state.slideIndex >= allSlides.length) state.slideIndex = Math.max(0, allSlides.length - 1);
       const slide = allSlides[state.slideIndex];
 
-      // Slides List (Built-in + User Added Custom Screens)
+      // Slides List — EVERY slide is editable, reorderable, deletable, and insertable between!
       const listEl = document.getElementById('admin-slides-list');
       if (listEl) {
-        listEl.innerHTML = allSlides.map((s, idx) => {
-          const isCustom = idx >= SLIDES.length;
-          return `
-            <div class="slide-card w-full p-2.5 rounded-xl border text-right flex items-center justify-between gap-2 transition hover:opacity-95 ${idx === state.slideIndex ? 'active' : ''}" style="border-color: var(--border-gold); background: var(--bg-surface);">
-              <button type="button" data-slide-btn="${idx}" class="flex-1 flex items-center gap-2.5 min-w-0 text-right cursor-pointer">
-                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black num-ltr shrink-0" style="${idx === state.slideIndex ? 'background: var(--accent); color: #16100a;' : 'background: rgba(255,255,255,0.08); color: var(--text-primary);'}">${idx + 1}</span>
+        listEl.innerHTML = allSlides.map((s, idx) => `
+          <div class="slide-card w-full p-2 rounded-xl border text-right flex flex-col gap-1.5 transition hover:opacity-95 ${idx === state.slideIndex ? 'active' : ''}" style="border-color: var(--border-gold); background: var(--bg-surface);">
+            <div class="flex items-center justify-between gap-1.5">
+              <button type="button" data-slide-btn="${idx}" class="flex-1 flex items-center gap-2 min-w-0 text-right cursor-pointer">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black num-ltr shrink-0" style="${idx === state.slideIndex ? 'background: var(--accent); color: #16100a;' : 'background: rgba(255,255,255,0.08); color: var(--text-primary);'}">${idx + 1}</span>
                 <div class="min-w-0 leading-tight">
                   <div class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${escapeHtml(s.title)}</div>
-                  <div class="text-[10px] truncate" style="color: var(--text-muted);">${escapeHtml(s.badge || (isCustom ? 'مضافة' : ''))} • ${formatMMSS((s.defaultTimer || 300) * 1000)}</div>
+                  <div class="text-[10px] truncate" style="color: var(--text-muted);">${escapeHtml(s.badge || '')} • ${formatMMSS((s.defaultTimer || 300) * 1000)}</div>
                 </div>
               </button>
-              <div class="flex items-center gap-1 shrink-0">
-                ${isCustom ? `
-                  <button type="button" data-edit-custom="${idx - SLIDES.length}" title="تعديل" class="w-6 h-6 rounded-md border flex items-center justify-center text-[10px] cursor-pointer hover:opacity-80" style="border-color: var(--border-gold); color: var(--accent);"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-                  <button type="button" data-del-custom="${idx - SLIDES.length}" title="حذف" class="w-6 h-6 rounded-md border flex items-center justify-center text-[10px] cursor-pointer hover:opacity-80" style="border-color: rgba(239,68,68,0.45); color: #f87171;"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
-                ` : ''}
-                ${idx === state.slideIndex ? `<span class="text-[9px] font-black px-2 py-0.5 rounded-full shrink-0" style="background: rgba(16,185,129,0.2); color: #34d399;">مباشر</span>` : ''}
+              ${idx === state.slideIndex ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full shrink-0" style="background: rgba(16,185,129,0.2); color: #34d399;">مباشر</span>` : ''}
+            </div>
+            <div class="flex items-center justify-end gap-1 pt-1 border-t" style="border-color: rgba(255,255,255,0.06);">
+              <button type="button" data-insert-after="${idx}" title="إضافة شاشة بعد هذه" class="h-6 px-1.5 rounded border text-[10px] font-bold flex items-center gap-0.5 cursor-pointer hover:opacity-80" style="border-color: var(--border-gold); color: var(--accent-bright);"><i data-lucide="plus" class="w-3 h-3"></i><span>إدراج</span></button>
+              <button type="button" data-move-up="${idx}" title="تحريك لأعلى" class="w-6 h-6 rounded border flex items-center justify-center cursor-pointer hover:opacity-80 ${idx === 0 ? 'opacity-30' : ''}" style="border-color: var(--border-gold); color: var(--text-secondary);" ${idx === 0 ? 'disabled' : ''}><i data-lucide="arrow-up" class="w-3 h-3"></i></button>
+              <button type="button" data-move-down="${idx}" title="تحريك لأسفل" class="w-6 h-6 rounded border flex items-center justify-center cursor-pointer hover:opacity-80 ${idx === allSlides.length - 1 ? 'opacity-30' : ''}" style="border-color: var(--border-gold); color: var(--text-secondary);" ${idx === allSlides.length - 1 ? 'disabled' : ''}><i data-lucide="arrow-down" class="w-3 h-3"></i></button>
+              <button type="button" data-edit-slide="${idx}" title="تعديل النص والخيارات" class="w-6 h-6 rounded border flex items-center justify-center cursor-pointer hover:opacity-80" style="border-color: var(--border-gold); color: var(--accent);"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+              <button type="button" data-del-slide="${idx}" title="حذف الشاشة" class="w-6 h-6 rounded border flex items-center justify-center cursor-pointer hover:opacity-80 ${allSlides.length <= 1 ? 'opacity-30' : ''}" style="border-color: rgba(239,68,68,0.45); color: #f87171;" ${allSlides.length <= 1 ? 'disabled' : ''}><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-slide-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => selectSlide(Number(btn.dataset.slideBtn)));
+        });
+        listEl.querySelectorAll('[data-insert-after]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.openAddSlideForm(Number(btn.dataset.insertAfter) + 1);
+          });
+        });
+        listEl.querySelectorAll('[data-edit-slide]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.openEditSlideForm(Number(btn.dataset.editSlide));
+          });
+        });
+        listEl.querySelectorAll('[data-move-up]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const i = Number(btn.dataset.moveUp);
+            if (i <= 0) return;
+            const tmp = state.slides[i - 1];
+            state.slides[i - 1] = state.slides[i];
+            state.slides[i] = tmp;
+            if (state.slideIndex === i) state.slideIndex = i - 1;
+            else if (state.slideIndex === i - 1) state.slideIndex = i;
+            persistAndBroadcast();
+            syncAllUI(false);
+          });
+        });
+        listEl.querySelectorAll('[data-move-down]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const i = Number(btn.dataset.moveDown);
+            if (i >= state.slides.length - 1) return;
+            const tmp = state.slides[i + 1];
+            state.slides[i + 1] = state.slides[i];
+            state.slides[i] = tmp;
+            if (state.slideIndex === i) state.slideIndex = i + 1;
+            else if (state.slideIndex === i + 1) state.slideIndex = i;
+            persistAndBroadcast();
+            syncAllUI(false);
+          });
+        });
+        listEl.querySelectorAll('[data-del-slide]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.slides.length <= 1) return toast('لا يمكن حذف آخر شاشة');
+            const i = Number(btn.dataset.delSlide);
+            state.slides.splice(i, 1);
+            if (state.slideIndex >= state.slides.length) state.slideIndex = state.slides.length - 1;
+            persistAndBroadcast();
+            syncAllUI(true);
+            toast('تم حذف الشاشة');
+          });
+        });
+      }
+
+      // Render Admin Teams / Scoreboard Controls
+      const tList = document.getElementById('adm-teams-list');
+      if (tList) {
+        tList.innerHTML = state.teams.map((t) => {
+          const isActive = t.id === state.activeTeamId;
+          return `
+            <div class="p-2 rounded-lg border flex items-center justify-between gap-1.5 ${isActive ? 'ring-1' : ''}" style="border-color: ${isActive ? 'var(--accent)' : 'var(--border-gold)'}; background: ${isActive ? 'rgba(212,175,106,0.12)' : 'rgba(255,255,255,0.03)'};">
+              <button type="button" data-select-team="${t.id}" class="flex-1 text-right min-w-0 cursor-pointer">
+                <div class="flex items-center gap-1">
+                  ${isActive ? `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>` : ''}
+                  <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${escapeHtml(t.name)}</span>
+                </div>
+                <div class="text-[10px] num-ltr" style="color: var(--text-muted);">✓ ${t.correct || 0} | ✗ ${t.wrong || 0}</div>
+              </button>
+              <div class="flex items-center gap-1 num-ltr shrink-0">
+                <button type="button" data-team-dec="${t.id}" class="w-6 h-6 rounded border text-xs font-bold cursor-pointer" style="border-color: var(--border-gold); color: #fca5a5;">-</button>
+                <span class="min-w-[28px] text-center font-black text-sm" style="color: var(--accent-bright);">${t.score || 0}</span>
+                <button type="button" data-team-inc="${t.id}" class="w-6 h-6 rounded border text-xs font-bold cursor-pointer" style="border-color: var(--border-gold); color: #6ee7b7;">+</button>
+                ${state.teams.length > 1 ? `<button type="button" data-team-del="${t.id}" class="w-6 h-6 rounded border flex items-center justify-center cursor-pointer" style="border-color: rgba(239,68,68,0.4); color: #f87171;"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
               </div>
             </div>
           `;
         }).join('');
-        listEl.querySelectorAll('[data-slide-btn]').forEach((btn) => {
-          btn.addEventListener('click', () => selectSlide(Number(btn.dataset.slideBtn)));
-        });
-        listEl.querySelectorAll('[data-edit-custom]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openEditCustomScreen(Number(btn.dataset.editCustom));
+        tList.querySelectorAll('[data-select-team]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.activeTeamId = b.dataset.selectTeam;
+            persistAndBroadcast();
+            syncAllUI(false);
           });
         });
-        listEl.querySelectorAll('[data-del-custom]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const ci = Number(btn.dataset.delCustom);
-            state.customScreens.splice(ci, 1);
-            if (state.slideIndex >= getSlides().length) state.slideIndex = getSlides().length - 1;
+        tList.querySelectorAll('[data-team-inc]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const tm = state.teams.find(x => x.id === b.dataset.teamInc);
+            if (tm) { tm.score = (tm.score || 0) + (Number(state.pointsPerCorrect) || 5); persistAndBroadcast(); syncAllUI(false); }
+          });
+        });
+        tList.querySelectorAll('[data-team-dec]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const tm = state.teams.find(x => x.id === b.dataset.teamDec);
+            if (tm) { tm.score = Math.max(0, (tm.score || 0) - 1); persistAndBroadcast(); syncAllUI(false); }
+          });
+        });
+        tList.querySelectorAll('[data-team-del]').forEach((b) => {
+          b.addEventListener('click', () => {
+            if (state.teams.length <= 1) return;
+            state.teams = state.teams.filter(x => x.id !== b.dataset.teamDel);
+            if (state.activeTeamId === b.dataset.teamDel) state.activeTeamId = state.teams[0].id;
             persistAndBroadcast();
-            syncAllUI(true);
-            toast('تم حذف الشاشة المضافة');
+            syncAllUI(false);
           });
         });
       }
+
+      const ptsPlus = document.getElementById('lbl-pts-plus');
+      if (ptsPlus) ptsPlus.textContent = '+' + (state.pointsPerCorrect ?? 5);
+      const inpPtsOk = document.getElementById('inp-pts-correct');
+      if (inpPtsOk && document.activeElement !== inpPtsOk) inpPtsOk.value = state.pointsPerCorrect ?? 5;
+      const inpPtsNo = document.getElementById('inp-pts-wrong');
+      if (inpPtsNo && document.activeElement !== inpPtsNo) inpPtsNo.value = state.penaltyPerWrong ?? 0;
+      const inpQnum = document.getElementById('inp-quiz-qnum');
+      if (inpQnum && document.activeElement !== inpQnum) inpQnum.value = state.quizQuestionNum ?? 1;
 
       // Display Mode Buttons
       document.querySelectorAll('[data-display-mode]').forEach((btn) => {
@@ -2105,74 +2391,217 @@
         });
       });
 
-      // Add / Edit Custom Screen Handlers
-      let editingCustomIdx = null;
+      // Unified Add / Edit / Insert-Between Slide Editor
+      let editingSlideIdx = null;
       const addCard = document.getElementById('add-screen-card');
-      const openAddForm = () => {
-        editingCustomIdx = null;
-        document.getElementById('add-screen-form-title').textContent = 'إضافة شاشة جديدة';
+      const fillInsertSelect = (defaultPos) => {
+        const sel = document.getElementById('sel-insert-pos');
+        if (!sel) return;
+        const all = getSlides();
+        sel.innerHTML = `<option value="0">في البداية (الشريحة 1)</option>` +
+          all.map((s, i) => `<option value="${i + 1}">بعد: ${i + 1}. ${escapeHtml(s.title)}</option>`).join('');
+        sel.value = String(defaultPos ?? all.length);
+      };
+      window.openAddSlideForm = (insertAt = null) => {
+        editingSlideIdx = null;
+        document.getElementById('add-screen-form-title').textContent = 'إضافة شاشة جديدة (مع خيارات متعددة)';
+        document.getElementById('wrap-insert-pos').classList.remove('hidden');
+        fillInsertSelect(insertAt !== null ? insertAt : getSlides().length);
         document.getElementById('inp-new-screen-title').value = '';
         document.getElementById('inp-new-screen-sub').value = '';
+        document.getElementById('inp-new-screen-badge').value = 'جولة إضافية';
         document.getElementById('inp-new-screen-rules').value = '';
         document.getElementById('inp-new-screen-min').value = '3';
         document.getElementById('inp-new-screen-sec').value = '0';
-        document.getElementById('inp-new-screen-mode').value = 'content';
-        document.getElementById('chk-new-screen-tracker').checked = false;
+        document.getElementById('inp-new-screen-mode').value = 'quiz';
+        document.getElementById('chk-opt-timer').checked = true;
+        document.getElementById('chk-opt-scoreboard').checked = true;
+        document.getElementById('chk-opt-qnum').checked = true;
+        document.getElementById('chk-opt-participant').checked = false;
         addCard.classList.remove('hidden');
+        addCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       };
-      window.openEditCustomScreen = (ci) => {
-        const s = state.customScreens[ci];
+      window.openEditSlideForm = (idx) => {
+        const s = getSlides()[idx];
         if (!s) return;
-        editingCustomIdx = ci;
-        document.getElementById('add-screen-form-title').textContent = 'تعديل الشاشة المضافة';
+        editingSlideIdx = idx;
+        document.getElementById('add-screen-form-title').textContent = `تعديل الشاشة #${idx + 1}`;
+        document.getElementById('wrap-insert-pos').classList.add('hidden');
         document.getElementById('inp-new-screen-title').value = s.title || '';
         document.getElementById('inp-new-screen-sub').value = s.subtitle || '';
+        document.getElementById('inp-new-screen-badge').value = s.badge || '';
         document.getElementById('inp-new-screen-rules').value = (s.rules || []).join('\n');
         document.getElementById('inp-new-screen-min').value = Math.floor((s.defaultTimer || 180) / 60);
         document.getElementById('inp-new-screen-sec').value = (s.defaultTimer || 180) % 60;
         document.getElementById('inp-new-screen-mode').value = s.defaultMode || 'content';
-        document.getElementById('chk-new-screen-tracker').checked = s.tracker === 'whoami';
+        const w = s.widgets || {};
+        document.getElementById('chk-opt-timer').checked = w.timer !== undefined ? w.timer : true;
+        document.getElementById('chk-opt-scoreboard').checked = !!w.scoreboard;
+        document.getElementById('chk-opt-qnum').checked = !!w.questionCounter || s.tracker === 'whoami';
+        document.getElementById('chk-opt-participant').checked = !!w.participant;
         addCard.classList.remove('hidden');
+        addCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       };
-      document.getElementById('btn-open-add-screen').addEventListener('click', openAddForm);
+      document.getElementById('btn-open-add-screen').addEventListener('click', () => window.openAddSlideForm(state.slideIndex + 1));
       document.getElementById('btn-cancel-add-screen').addEventListener('click', () => {
         addCard.classList.add('hidden');
-        editingCustomIdx = null;
+        editingSlideIdx = null;
       });
       document.getElementById('btn-save-new-screen').addEventListener('click', () => {
         const title = document.getElementById('inp-new-screen-title').value.trim();
         if (!title) return toast('اكتب عنوان الشاشة أولًا');
         const subtitle = document.getElementById('inp-new-screen-sub').value.trim();
+        const badge = document.getElementById('inp-new-screen-badge').value.trim() || 'شاشة مضافة';
         const rulesRaw = document.getElementById('inp-new-screen-rules').value.split('\n').map(l => l.trim()).filter(Boolean);
         const mins = Math.max(0, Math.min(99, Number(document.getElementById('inp-new-screen-min').value) || 0));
         const secs = Math.max(0, Math.min(59, Number(document.getElementById('inp-new-screen-sec').value) || 0));
         const defTimer = Math.max(10, mins * 60 + secs);
         const defMode = document.getElementById('inp-new-screen-mode').value || 'content';
-        const useTracker = document.getElementById('chk-new-screen-tracker').checked;
-        const newSlide = {
-          id: 'custom_' + Date.now(),
-          badge: 'شاشة مضافة',
-          title,
-          subtitle,
-          type: 'custom_added',
-          sectionTag: subtitle || 'جولة إضافية',
-          defaultTimer: defTimer,
-          defaultMode: defMode,
-          rules: rulesRaw,
-          tracker: useTracker ? 'whoami' : undefined
+        const widgets = {
+          timer: document.getElementById('chk-opt-timer').checked,
+          scoreboard: document.getElementById('chk-opt-scoreboard').checked,
+          questionCounter: document.getElementById('chk-opt-qnum').checked,
+          participant: document.getElementById('chk-opt-participant').checked
         };
-        if (!Array.isArray(state.customScreens)) state.customScreens = [];
-        if (editingCustomIdx !== null) {
-          state.customScreens[editingCustomIdx] = newSlide;
-          toast('تم تحديث الشاشة');
+        if (editingSlideIdx !== null) {
+          const orig = state.slides[editingSlideIdx];
+          state.slides[editingSlideIdx] = Object.assign({}, orig, {
+            title,
+            subtitle,
+            badge,
+            sectionTag: subtitle || orig.sectionTag || '',
+            defaultTimer: defTimer,
+            defaultMode: defMode,
+            rules: rulesRaw,
+            widgets,
+            tracker: widgets.questionCounter ? (orig.tracker === 'speed' ? 'speed' : 'whoami') : orig.tracker
+          });
+          if (editingSlideIdx === state.slideIndex) {
+            state.displayMode = defMode;
+            state.revealedRules = rulesRaw.length || 99;
+          }
+          addCard.classList.add('hidden');
+          const savedIdx = editingSlideIdx;
+          editingSlideIdx = null;
+          persistAndBroadcast();
+          syncAllUI(true);
+          toast(`تم حفظ تعديلات الشاشة #${savedIdx + 1}`);
         } else {
-          state.customScreens.push(newSlide);
-          toast('تمت إضافة الشاشة الجديدة');
+          const insertPos = Math.max(0, Math.min(state.slides.length, Number(document.getElementById('sel-insert-pos').value) || state.slides.length));
+          const newSlide = {
+            id: 'slide_' + Date.now(),
+            badge,
+            title,
+            subtitle,
+            type: 'custom_added',
+            sectionTag: subtitle || badge,
+            defaultTimer: defTimer,
+            defaultMode: defMode,
+            rules: rulesRaw,
+            widgets,
+            tracker: widgets.questionCounter ? 'whoami' : undefined
+          };
+          state.slides.splice(insertPos, 0, newSlide);
+          addCard.classList.add('hidden');
+          editingSlideIdx = null;
+          persistAndBroadcast();
+          selectSlide(insertPos);
+          toast(`تم إدراج الشاشة في الموضع #${insertPos + 1}`);
         }
-        addCard.classList.add('hidden');
-        editingCustomIdx = null;
+      });
+
+      // Scoreboard & Auto-Scoring Controls
+      document.getElementById('inp-pts-correct').addEventListener('change', (e) => {
+        state.pointsPerCorrect = Math.max(0, Number(e.target.value) || 0);
         persistAndBroadcast();
-        selectSlide(SLIDES.length + state.customScreens.length - 1);
+        syncAllUI(false);
+      });
+      document.getElementById('inp-pts-wrong').addEventListener('change', (e) => {
+        state.penaltyPerWrong = Math.max(0, Number(e.target.value) || 0);
+        persistAndBroadcast();
+        syncAllUI(false);
+      });
+      document.getElementById('inp-quiz-qnum').addEventListener('change', (e) => {
+        state.quizQuestionNum = Math.max(1, Number(e.target.value) || 1);
+        persistAndBroadcast();
+        syncAllUI(false);
+      });
+      document.getElementById('btn-quiz-answer-right').addEventListener('click', () => {
+        const pts = Number(state.pointsPerCorrect ?? 5);
+        const tm = state.teams.find(x => x.id === state.activeTeamId) || state.teams[0];
+        if (tm) {
+          tm.score = (tm.score || 0) + pts;
+          tm.correct = (tm.correct || 0) + 1;
+        }
+        const qIdx = ((state.quizQuestionNum || 1) - 1) % 15;
+        if (!Array.isArray(state.whoamiStatus) || state.whoamiStatus.length !== 15) state.whoamiStatus = Array(15).fill('pending');
+        state.whoamiStatus[qIdx] = 'correct';
+        state.whoamiCount = Math.min(15, Math.max(state.whoamiCount, qIdx + 1));
+        state.quizQuestionNum = (state.quizQuestionNum || 1) + 1;
+        sfxYes();
+        triggerStamp(`إجابة صحيحة! +${pts}`, 'yes');
+        persistAndBroadcast();
+        syncAllUI(false);
+      });
+      document.getElementById('btn-quiz-answer-wrong').addEventListener('click', () => {
+        const pen = Number(state.penaltyPerWrong ?? 0);
+        const tm = state.teams.find(x => x.id === state.activeTeamId) || state.teams[0];
+        if (tm) {
+          tm.score = Math.max(0, (tm.score || 0) - pen);
+          tm.wrong = (tm.wrong || 0) + 1;
+        }
+        const qIdx = ((state.quizQuestionNum || 1) - 1) % 15;
+        if (!Array.isArray(state.whoamiStatus) || state.whoamiStatus.length !== 15) state.whoamiStatus = Array(15).fill('pending');
+        state.whoamiStatus[qIdx] = 'wrong';
+        state.whoamiCount = Math.min(15, Math.max(state.whoamiCount, qIdx + 1));
+        state.quizQuestionNum = (state.quizQuestionNum || 1) + 1;
+        sfxNo();
+        triggerStamp(pen > 0 ? `إجابة خاطئة -${pen}` : 'إجابة خاطئة ✗', 'no');
+        persistAndBroadcast();
+        syncAllUI(false);
+      });
+      document.getElementById('btn-quiz-answer-skip').addEventListener('click', () => {
+        const qIdx = ((state.quizQuestionNum || 1) - 1) % 15;
+        if (!Array.isArray(state.whoamiStatus) || state.whoamiStatus.length !== 15) state.whoamiStatus = Array(15).fill('pending');
+        state.whoamiStatus[qIdx] = 'neutral';
+        state.whoamiCount = Math.min(15, Math.max(state.whoamiCount, qIdx + 1));
+        state.quizQuestionNum = (state.quizQuestionNum || 1) + 1;
+        sfxSwoosh();
+        persistAndBroadcast();
+        syncAllUI(false);
+      });
+      document.getElementById('btn-add-team').addEventListener('click', () => {
+        const inp = document.getElementById('inp-add-team-name');
+        const name = inp.value.trim();
+        if (!name) return toast('اكتب اسم المتسابق أو الفريق');
+        const newTeam = { id: 't_' + Date.now(), name, score: 0, correct: 0, wrong: 0 };
+        state.teams.push(newTeam);
+        state.activeTeamId = newTeam.id;
+        inp.value = '';
+        persistAndBroadcast();
+        syncAllUI(false);
+        toast('تمت إضافة: ' + name);
+      });
+      document.getElementById('btn-score-reset-all').addEventListener('click', () => {
+        state.teams.forEach(t => { t.score = 0; t.correct = 0; t.wrong = 0; });
+        state.quizQuestionNum = 1;
+        state.whoamiCount = 0;
+        state.whoamiStatus = Array(15).fill('pending');
+        persistAndBroadcast();
+        syncAllUI(false);
+        toast('تم تصفير النقاط والأسئلة');
+      });
+      document.getElementById('btn-open-quiz-mode').addEventListener('click', () => {
+        state.displayMode = 'quiz';
+        persistAndBroadcast();
+        syncAllUI(true);
+      });
+      document.getElementById('btn-reset-default-slides').addEventListener('click', () => {
+        state.slides = cloneDefaultSlides();
+        state.slideIndex = 0;
+        persistAndBroadcast();
+        syncAllUI(true);
+        toast('تمت استعادة الشرائح الافتراضية');
       });
 
       // Rule Reveal
