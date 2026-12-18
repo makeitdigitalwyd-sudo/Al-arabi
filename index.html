@@ -957,6 +957,10 @@
                 <span id="fb-settings-badge" class="font-inter text-[10px] font-bold text-amber-300">Connecting</span>
               </div>
               <div class="font-inter text-[10px]" style="color: var(--text-muted);">Project: screen-670c2 • Doc: stage_control/live</div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button id="btn-copy-stage-link" type="button" class="py-1 rounded border text-[10px] font-bold cursor-pointer hover:opacity-80" style="border-color: var(--border-gold); color: var(--accent-bright);">نسخ رابط الشاشة</button>
+                <button id="btn-copy-judge-link" type="button" class="py-1 rounded border text-[10px] font-bold cursor-pointer hover:opacity-80" style="border-color: var(--accent); color: var(--accent-bright);">نسخ رابط الحكم</button>
+              </div>
               <div class="flex items-center justify-between pt-1 border-t" style="border-color: rgba(255,255,255,0.08);">
                 <span id="fb-auth-user" class="font-inter text-[10px] truncate max-w-[190px]" style="color: var(--text-secondary);">غير مسجل</span>
                 <button id="btn-auth-logout" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded border cursor-pointer hover:opacity-80" style="border-color: rgba(239,68,68,0.45); color: #fca5a5;">تسجيل الخروج</button>
@@ -987,6 +991,55 @@
         <span class="num-ltr font-inter">Broadcast Ready</span>
       </div>
     </aside>
+  </div>
+
+  <!-- DEDICATED JUDGE PANEL OVERLAY (?mode=judge — Mobile/Tablet Live Control Pad!) -->
+  <div id="judge-shell" class="hidden fixed inset-0 z-[70] flex flex-col overflow-hidden" style="background: var(--bg-base); color: var(--text-primary);">
+    <!-- Judge Login Gate -->
+    <div id="judge-auth-gate" class="absolute inset-0 z-[80] flex flex-col items-center justify-center p-6 backdrop-blur-xl" style="background: var(--panel-bg);">
+      <div class="w-full max-w-[330px] space-y-4 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl border flex items-center justify-center shadow-lg" style="border-color: var(--accent); background: rgba(212,175,106,0.14);">
+          <i data-lucide="gavel" class="w-8 h-8" style="color: var(--accent);"></i>
+        </div>
+        <div>
+          <h2 class="font-cairo font-black text-2xl" style="color: var(--accent-bright);">لوحة لجنة التحكيم</h2>
+          <p class="text-xs mt-1" style="color: var(--text-muted);">سجّل الدخول بحساب Firebase للتحكم في عناصر الشاشة الحالية فقط</p>
+        </div>
+        <form id="judge-login-form" class="space-y-3 text-right">
+          <input id="inp-judge-email" type="email" required autocomplete="username" placeholder="البريد الإلكتروني (Email)" class="w-full px-3.5 py-2.5 rounded-xl border text-sm font-inter bg-transparent outline-none num-ltr" style="border-color: var(--border-gold); color: var(--text-primary);" />
+          <input id="inp-judge-pass" type="password" required autocomplete="current-password" placeholder="كلمة المرور (Password)" class="w-full px-3.5 py-2.5 rounded-xl border text-sm font-inter bg-transparent outline-none num-ltr" style="border-color: var(--border-gold); color: var(--text-primary);" />
+          <div id="judge-auth-error" class="hidden text-xs font-bold text-rose-400 bg-rose-950/50 border border-rose-500/40 rounded-lg px-3 py-2 text-center"></div>
+          <button id="btn-judge-submit" type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold cursor-pointer transition hover:opacity-90" style="background: var(--accent); color: #16100a;">
+            دخول لجنة التحكيم
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Judge Header -->
+    <header class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-gold); background: var(--bg-surface-strong);">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--accent); color: #16100a;">
+          <i data-lucide="gavel" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <div class="text-sm font-extrabold truncate" style="color: var(--accent-bright);">لوحة لجنة التحكيم</div>
+          <div class="text-[11px] flex items-center gap-1.5 truncate" style="color: var(--text-muted);">
+            <span id="judge-fb-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="judge-fb-text">جاري الاتصال...</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="judge-slide-num" class="text-[11px] font-black px-2.5 py-1 rounded-full border num-ltr" style="border-color: var(--border-gold); color: var(--accent-bright);">1 / 12</span>
+        <button id="btn-judge-logout" type="button" title="تسجيل الخروج" class="h-8 px-2.5 rounded-lg border text-[11px] font-bold cursor-pointer" style="border-color: rgba(239,68,68,0.45); color: #fca5a5;">خروج</button>
+      </div>
+    </header>
+
+    <!-- Judge Scrollable Context-Aware Control Body -->
+    <main id="judge-body" class="flex-1 overflow-y-auto admin-scroll p-4 md:p-6 max-w-2xl w-full mx-auto space-y-4">
+      <!-- Dynamically populated by renderJudgePanel() based strictly on current slide's enabled options! -->
+    </main>
   </div>
 
   <!-- Toasts -->
@@ -1272,13 +1325,11 @@
 
     function updateAuthUI() {
       const gate = document.getElementById('admin-auth-gate');
+      const jGate = document.getElementById('judge-auth-gate');
       const userLbl = document.getElementById('fb-auth-user');
-      if (gate) {
-        gate.classList.toggle('hidden', !!fbUser);
-      }
-      if (userLbl) {
-        userLbl.textContent = fbUser ? (fbUser.email || 'Admin') : 'غير مسجل';
-      }
+      if (gate) gate.classList.toggle('hidden', !!fbUser);
+      if (jGate) jGate.classList.toggle('hidden', !!fbUser);
+      if (userLbl) userLbl.textContent = fbUser ? (fbUser.email || 'Admin') : 'غير مسجل';
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1298,6 +1349,15 @@
         badge.className = 'font-inter text-[10px] font-bold ' + (
           status === 'online' ? 'text-emerald-400' :
           status === 'error' ? 'text-rose-400' : 'text-amber-300'
+        );
+      }
+      const jDot = document.getElementById('judge-fb-dot');
+      const jTxt = document.getElementById('judge-fb-text');
+      if (jTxt) jTxt.textContent = status === 'online' ? 'متصل مباشر' : label;
+      if (jDot) {
+        jDot.className = 'w-1.5 h-1.5 rounded-full ' + (
+          status === 'online' ? 'bg-emerald-400' :
+          status === 'error' ? 'bg-rose-400' : 'bg-amber-400 animate-pulse'
         );
       }
     }
@@ -1604,6 +1664,18 @@
         isUrgent = true;
       } else if (remSec <= 30 && state.timerTotalSec > 45) {
         strokeColor = '#f59e0b';
+      }
+
+      // Judge Readout (when in ?mode=judge)
+      const jTimerEl = document.getElementById('judge-timer-readout');
+      const jTimerSt = document.getElementById('judge-timer-status');
+      if (jTimerEl) {
+        jTimerEl.textContent = formatted;
+        jTimerEl.style.color = isUrgent ? '#f87171' : (remSec <= 30 && state.timerTotalSec > 45 ? '#fbbf24' : 'var(--accent-bright)');
+      }
+      if (jTimerSt) {
+        jTimerSt.textContent = state.timerExpired ? 'انتهى الوقت!' : (state.timerRunning ? 'جاري العد...' : 'متوقف');
+        jTimerSt.style.color = state.timerExpired ? '#f87171' : (state.timerRunning ? '#34d399' : 'var(--text-muted)');
       }
 
       // Admin Readout
@@ -2500,10 +2572,262 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function renderJudgePanel() {
+      if (viewMode !== 'judge') return;
+      const body = document.getElementById('judge-body');
+      const numEl = document.getElementById('judge-slide-num');
+      if (!body) return;
+
+      const allSlides = getSlides();
+      const idx = Math.max(0, Math.min(allSlides.length - 1, state.slideIndex || 0));
+      const slide = allSlides[idx];
+      if (!slide) return;
+      if (numEl) numEl.textContent = `${idx + 1} / ${allSlides.length}`;
+
+      const w = slide.widgets || {};
+      const isQuiz = state.displayMode === 'quiz' || (state.displayMode === 'content' && slide.defaultMode === 'quiz');
+      const hasTimer = state.displayMode === 'timer' || state.displayMode === 'split' || isQuiz || (w.timer && state.displayMode !== 'content');
+      const hasScoreboard = isQuiz || !!w.scoreboard || !!state.showScoreWithTimer;
+      const hasWhoami = state.showWhoamiTracker && (slide.tracker === 'whoami' || state.trackerOnAllSlides || !!w.questionCounter);
+      const hasSpeed = state.showSpeedTracker !== false && (slide.tracker === 'speed' || state.speedOnAllSlides);
+      const hasAnyAction = hasTimer || hasScoreboard || hasWhoami || hasSpeed;
+
+      const qTotal = Math.max(1, Math.min(50, Number(state.whoamiTotal) || 15));
+      const wStatuses = normalizeStatusArray(state.whoamiStatus, qTotal);
+      const sTotal = Math.max(1, Math.min(30, Number(state.speedTotal) || 8));
+      const sStatuses = normalizeStatusArray(state.speedStatus, sTotal);
+      const pts = Number(state.pointsPerCorrect ?? 5);
+
+      let html = `
+        <div class="p-4 rounded-2xl border space-y-1.5" style="border-color: var(--border-gold); background: var(--bg-surface);">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border" style="border-color: var(--border-gold); color: var(--accent);">${escapeHtml(slide.badge || 'الشاشة الحالية')}</span>
+            ${state.showParticipant && state.participantName ? `<span class="text-xs font-extrabold truncate" style="color: var(--accent-bright);">👤 ${escapeHtml(state.participantName)}</span>` : ''}
+          </div>
+          <h2 class="font-ruqaa text-3xl gold-gradient-text leading-snug">${escapeHtml(slide.title)}</h2>
+          ${slide.subtitle ? `<p class="text-xs font-bold" style="color: var(--text-muted);">${escapeHtml(slide.subtitle)}</p>` : ''}
+        </div>
+      `;
+
+      // Timer Control (ONLY if timer is active on this slide!)
+      if (hasTimer) {
+        html += `
+          <div class="p-4 rounded-2xl border space-y-3" style="border-color: var(--border-gold-strong); background: var(--bg-surface);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold" style="color: var(--accent-bright);">⏱ التحكم في المؤقت</span>
+              <span id="judge-timer-status" class="text-[11px] font-bold" style="color: var(--text-muted);">متوقف</span>
+            </div>
+            <div id="judge-timer-readout" class="font-cairo font-black text-5xl text-center num-ltr py-1" style="color: var(--accent-bright);">${formatMMSS(getRemainingMs())}</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="jbtn-timer-toggle" type="button" class="py-3.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition active:scale-95" style="background: var(--accent); color: #16100a;">
+                <i data-lucide="${state.timerRunning ? 'pause' : 'play'}" class="w-4 h-4"></i>
+                <span>${state.timerRunning ? 'إيقاف مؤقت' : 'تشغيل المؤقت'}</span>
+              </button>
+              <button id="jbtn-timer-reset" type="button" class="py-3.5 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition active:scale-95" style="border-color: var(--border-gold); color: var(--text-primary); background: rgba(255,255,255,0.04);">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>إعادة الضبط</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Scoreboard Control (ONLY if scoreboard is active on this slide!)
+      if (hasScoreboard) {
+        html += `
+          <div class="p-4 rounded-2xl border space-y-3" style="border-color: var(--accent); background: var(--bg-surface);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold" style="color: var(--accent-bright);">🏆 منح الدرجات (${pts} نقاط للإجابة الصحيحة)</span>
+              <span class="text-xs font-black num-ltr px-2.5 py-0.5 rounded-full border" style="border-color: var(--border-gold); color: var(--accent-bright);">سؤال ${state.quizQuestionNum || 1}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${state.teams.map((t) => {
+                const active = t.id === state.activeTeamId;
+                return `
+                  <button type="button" data-jselect-team="${t.id}" class="p-3 rounded-xl border-2 text-right flex items-center justify-between gap-2 cursor-pointer transition active:scale-95" style="border-color: ${active ? 'var(--accent)' : 'var(--border-gold)'}; background: ${active ? 'rgba(212,175,106,0.16)' : 'rgba(255,255,255,0.03)'};">
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${active ? '● ' : ''}${escapeHtml(t.name)}</div>
+                      <div class="text-[10px] num-ltr" style="color: var(--text-muted);">✓ ${t.correct || 0} | ✗ ${t.wrong || 0}</div>
+                    </div>
+                    <div class="font-cairo font-black text-2xl num-ltr shrink-0" style="color: var(--accent-bright);">${t.score || 0}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="jbtn-score-right" type="button" class="py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold cursor-pointer active:scale-95 transition">صحيح +${pts} ✓</button>
+              <button id="jbtn-score-wrong" type="button" class="py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold cursor-pointer active:scale-95 transition">خطأ ✗</button>
+              <button id="jbtn-score-skip" type="button" class="py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-extrabold cursor-pointer active:scale-95 transition">تجاوز ↺</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Who Am I / Question Counter (Red/Green Grid + Yes/No Stamp)
+      if (hasWhoami) {
+        const gC = wStatuses.filter(x => x === 'correct').length;
+        const rC = wStatuses.filter(x => x === 'wrong').length;
+        html += `
+          <div class="p-4 rounded-2xl border space-y-3" style="border-color: var(--border-gold); background: var(--bg-surface);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold" style="color: var(--accent-bright);">عدّاد الأسئلة (${Math.min(state.whoamiCount || 0, qTotal)} / ${qTotal})</span>
+              <span class="text-[11px] font-bold num-ltr"><span class="text-emerald-400">أخضر: ${gC}</span> • <span class="text-rose-400">أحمر: ${rC}</span></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="jbtn-q-green" type="button" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer active:scale-95">+ أخضر (صحيح)</button>
+              <button id="jbtn-q-red" type="button" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer active:scale-95">+ أحمر (خطأ)</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 num-ltr">
+              ${wStatuses.map((st, i) => {
+                let stCss = 'border-color: var(--border-gold); color: var(--text-primary);';
+                let lbl = `${i + 1}`;
+                if (st === 'correct') { stCss = 'border-color:#10b981;background:rgba(16,185,129,0.34);color:#6ee7b7;'; lbl = `${i + 1} ✓`; }
+                else if (st === 'wrong') { stCss = 'border-color:#ef4444;background:rgba(239,68,68,0.34);color:#fca5a5;'; lbl = `${i + 1} ✗`; }
+                else if (st === 'neutral') { stCss = 'border-color:var(--accent);background:rgba(212,175,106,0.28);color:var(--accent-bright);'; }
+                return `<button type="button" data-jwhoami-idx="${i}" class="py-2 rounded-lg border text-xs font-black cursor-pointer active:scale-95" style="${stCss}">${lbl}</button>`;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t" style="border-color: rgba(255,255,255,0.08);">
+              <button id="jbtn-stamp-yes" type="button" class="py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold cursor-pointer active:scale-95">ختم الشاشة: نعم ✓</button>
+              <button id="jbtn-stamp-no" type="button" class="py-2.5 rounded-xl bg-rose-700 text-white text-xs font-extrabold cursor-pointer active:scale-95">ختم الشاشة: لا ✗</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Speed Challenge Tracker
+      if (hasSpeed) {
+        html += `
+          <div class="p-4 rounded-2xl border space-y-3" style="border-color: var(--border-gold); background: var(--bg-surface);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold" style="color: var(--accent-bright);">⚡ ${escapeHtml(state.speedTitle || 'تحدي السرعة')} (${sTotal})</span>
+              <button id="jbtn-speed-reset" type="button" class="text-[11px] underline cursor-pointer" style="color: var(--accent);">إعادة</button>
+            </div>
+            <div class="grid grid-cols-4 gap-2 num-ltr">
+              ${sStatuses.map((st, i) => {
+                let stCss = 'border-color: var(--border-gold); color: var(--text-primary);';
+                let lbl = `${i + 1}`;
+                if (st === 'correct') { stCss = 'border-color:#10b981;background:rgba(16,185,129,0.34);color:#6ee7b7;'; lbl = `${i + 1} ✓`; }
+                else if (st === 'skip') { stCss = 'border-color:#f59e0b;background:rgba(245,158,11,0.34);color:#fcd34d;'; lbl = `${i + 1} ↺`; }
+                else if (st === 'wrong') { stCss = 'border-color:#ef4444;background:rgba(239,68,68,0.34);color:#fca5a5;'; lbl = `${i + 1} ✗`; }
+                return `<button type="button" data-jspeed-idx="${i}" class="py-2.5 rounded-xl border text-xs font-black cursor-pointer active:scale-95" style="${stCss}">${lbl}</button>`;
+              }).join('')}
+            </div>
+            <div class="text-[10px] text-center" style="color: var(--text-muted);">اضغط للتبديل: انتظار ← صحيح ← تجاوز ← خطأ</div>
+          </div>
+        `;
+      }
+
+      // Final Verdict Strip (when any quiz/round tool is active)
+      if (hasAnyAction) {
+        html += `
+          <div class="p-4 rounded-2xl border space-y-2.5" style="border-color: var(--border-gold); background: var(--bg-surface);">
+            <div class="text-xs font-extrabold" style="color: var(--accent-bright);">إشعار النتيجة النهائية على الشاشة</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="jbtn-verdict-ok" type="button" class="py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer active:scale-95">إجابة صحيحة ✓</button>
+              <button id="jbtn-verdict-no" type="button" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer active:scale-95">إجابة خاطئة ✗</button>
+            </div>
+            ${state.finalVerdict ? `<button id="jbtn-verdict-clear" type="button" class="w-full py-2 rounded-xl border text-xs font-bold cursor-pointer" style="border-color: var(--border-gold); color: var(--text-primary);">إغلاق إشعار النتيجة</button>` : ''}
+          </div>
+        `;
+      } else {
+        // Calm read-only message when slide has no interactive widgets
+        html += `
+          <div class="p-8 rounded-2xl border text-center space-y-2" style="border-color: var(--border-gold); background: var(--bg-surface);">
+            <div class="text-sm font-extrabold" style="color: var(--accent-bright);">هذه الشاشة للعرض فقط</div>
+            <p class="text-xs" style="color: var(--text-muted);">ستظهر أزرار التحكيم والمؤقت تلقائيًا فور انتقال المشرف إلى جولة تتضمن مؤقتًا أو لوحة نقاط.</p>
+          </div>
+        `;
+      }
+
+      // Read-only Rules Reference for Judge
+      if (slide.rules && slide.rules.length > 0) {
+        html += `
+          <div class="p-4 rounded-2xl border space-y-2" style="border-color: var(--border-gold); background: rgba(0,0,0,0.16);">
+            <div class="text-[11px] font-bold" style="color: var(--accent);">القواعد (للقراءة فقط)</div>
+            <ol class="space-y-1.5 list-decimal list-inside text-xs leading-relaxed" style="color: var(--text-secondary);">
+              ${slide.rules.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+            </ol>
+          </div>
+        `;
+      }
+
+      body.innerHTML = html;
+
+      // Bind Judge actions
+      const bt = document.getElementById('jbtn-timer-toggle');
+      if (bt) bt.addEventListener('click', toggleTimer);
+      const br = document.getElementById('jbtn-timer-reset');
+      if (br) br.addEventListener('click', () => resetTimer());
+
+      body.querySelectorAll('[data-jselect-team]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeTeamId = b.dataset.jselectTeam;
+          persistAndBroadcast();
+          syncAllUI(false);
+        });
+      });
+
+      const jRight = document.getElementById('jbtn-score-right');
+      if (jRight) jRight.addEventListener('click', () => document.getElementById('btn-quiz-answer-right').click());
+      const jWrong = document.getElementById('jbtn-score-wrong');
+      if (jWrong) jWrong.addEventListener('click', () => document.getElementById('btn-quiz-answer-wrong').click());
+      const jSkip = document.getElementById('jbtn-score-skip');
+      if (jSkip) jSkip.addEventListener('click', () => document.getElementById('btn-quiz-answer-skip').click());
+
+      const jQG = document.getElementById('jbtn-q-green');
+      if (jQG) jQG.addEventListener('click', () => document.getElementById('btn-q-next-green').click());
+      const jQR = document.getElementById('jbtn-q-red');
+      if (jQR) jQR.addEventListener('click', () => document.getElementById('btn-q-next-red').click());
+      const jSY = document.getElementById('jbtn-stamp-yes');
+      if (jSY) jSY.addEventListener('click', () => document.getElementById('btn-stamp-yes').click());
+      const jSN = document.getElementById('jbtn-stamp-no');
+      if (jSN) jSN.addEventListener('click', () => document.getElementById('btn-stamp-no').click());
+
+      body.querySelectorAll('[data-jwhoami-idx]').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.jwhoamiIdx);
+          state.whoamiStatus = normalizeStatusArray(state.whoamiStatus, qTotal);
+          const order = ['pending', 'correct', 'wrong'];
+          const next = order[(order.indexOf(state.whoamiStatus[i]) + 1) % order.length];
+          state.whoamiStatus[i] = next;
+          if (next !== 'pending' && i + 1 > (state.whoamiCount || 0)) state.whoamiCount = i + 1;
+          if (next === 'correct') sfxYes();
+          else if (next === 'wrong') sfxNo();
+          persistAndBroadcast();
+          syncAllUI(false);
+        });
+      });
+
+      const jSpReset = document.getElementById('jbtn-speed-reset');
+      if (jSpReset) jSpReset.addEventListener('click', () => document.getElementById('btn-speed-reset').click());
+      body.querySelectorAll('[data-jspeed-idx]').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.jspeedIdx);
+          state.speedStatus = normalizeStatusArray(state.speedStatus, sTotal);
+          const order = ['pending', 'correct', 'skip', 'wrong'];
+          state.speedStatus[i] = order[(order.indexOf(state.speedStatus[i]) + 1) % order.length];
+          persistAndBroadcast();
+          syncAllUI(false);
+        });
+      });
+
+      const jVOk = document.getElementById('jbtn-verdict-ok');
+      if (jVOk) jVOk.addEventListener('click', () => document.getElementById('btn-verdict-correct').click());
+      const jVNo = document.getElementById('jbtn-verdict-no');
+      if (jVNo) jVNo.addEventListener('click', () => document.getElementById('btn-verdict-wrong').click());
+      const jVCl = document.getElementById('jbtn-verdict-clear');
+      if (jVCl) jVCl.addEventListener('click', () => document.getElementById('btn-verdict-clear').click());
+
+      syncTimerVisuals();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function syncAllUI(animate = false) {
       renderStage(animate);
       renderVerdictOverlay();
       renderAdminControls();
+      renderJudgePanel();
     }
 
     function applyTheme() {
@@ -2657,6 +2981,58 @@
         if (fbAuth) {
           fbAuth.signOut().then(() => toast('تم تسجيل الخروج')).catch(() => {});
         }
+      });
+      document.getElementById('btn-judge-logout').addEventListener('click', () => {
+        if (fbAuth) {
+          fbAuth.signOut().then(() => toast('تم تسجيل الخروج')).catch(() => {});
+        }
+      });
+      document.getElementById('judge-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('inp-judge-email').value.trim();
+        const pass = document.getElementById('inp-judge-pass').value;
+        const errEl = document.getElementById('judge-auth-error');
+        const btn = document.getElementById('btn-judge-submit');
+        errEl.classList.add('hidden');
+        if (!fbAuth) {
+          errEl.textContent = 'تعذر الاتصال بخدمة Firebase Auth';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'جاري التحقق...';
+        fbAuth.signInWithEmailAndPassword(email, pass)
+          .then(() => {
+            document.getElementById('inp-judge-pass').value = '';
+            toast('مرحبًا بك في لوحة التحكيم');
+          })
+          .catch(() => {
+            errEl.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+            errEl.classList.remove('hidden');
+          })
+          .finally(() => {
+            btn.disabled = false;
+            btn.textContent = 'دخول لجنة التحكيم';
+          });
+      });
+
+      const copyTextSafe = (txt, msg) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => toast(msg)).catch(() => toast(txt));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); toast(msg); } catch (err) { toast(txt); }
+          ta.remove();
+        }
+      };
+      document.getElementById('btn-copy-stage-link').addEventListener('click', () => {
+        copyTextSafe(window.location.href.split('?')[0] + '?mode=stage', 'تم نسخ رابط الشاشة للعرض');
+      });
+      document.getElementById('btn-copy-judge-link').addEventListener('click', () => {
+        copyTextSafe(window.location.href.split('?')[0] + '?mode=judge', 'تم نسخ رابط لوحة الحكم');
       });
 
       // Pop-out Stage Window (Projector Sync)
@@ -3175,7 +3551,10 @@
        INIT
        ============================================================ */
     window.addEventListener('DOMContentLoaded', () => {
-      if (viewMode === 'stage') {
+      if (viewMode === 'judge') {
+        document.getElementById('judge-shell').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      } else if (viewMode === 'stage') {
         toggleAdminDrawer(false);
       } else if (window.innerWidth < 768) {
         toggleAdminDrawer(false);
