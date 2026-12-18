@@ -7,6 +7,9 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -440,6 +443,35 @@
 
     <!-- ADMIN CONTROL PANEL (Drawer on Left for RTL, keeping right/center stage visible) -->
     <aside id="admin-drawer" class="open fixed sm:relative top-0 left-0 z-[50] w-[min(94vw,390px)] h-full flex flex-col shadow-2xl shrink-0">
+      <!-- Firebase Admin Login Gate (Shown until Admin signs in!) -->
+      <div id="admin-auth-gate" class="absolute inset-0 z-[60] flex flex-col items-center justify-center p-6 backdrop-blur-xl" style="background: var(--panel-bg);">
+        <div class="w-full max-w-[310px] space-y-4 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl border flex items-center justify-center shadow-lg" style="border-color: var(--accent); background: rgba(212,175,106,0.14);">
+            <i data-lucide="shield-check" class="w-7 h-7" style="color: var(--accent);"></i>
+          </div>
+          <div>
+            <h2 class="font-cairo font-black text-xl" style="color: var(--accent-bright);">دخول المشرف</h2>
+            <p class="text-[11px] mt-1" style="color: var(--text-muted);">سجّل الدخول بحساب Firebase للتحكم المباشر في الشاشة</p>
+          </div>
+          <form id="admin-login-form" class="space-y-2.5 text-right">
+            <div>
+              <label class="block text-[10px] font-bold mb-1" style="color: var(--text-muted);">البريد الإلكتروني (Email)</label>
+              <input id="inp-auth-email" type="email" required autocomplete="username" placeholder="admin@example.com" class="w-full px-3 py-2 rounded-lg border text-xs font-inter bg-transparent outline-none num-ltr" style="border-color: var(--border-gold); color: var(--text-primary);" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold mb-1" style="color: var(--text-muted);">كلمة المرور (Password)</label>
+              <input id="inp-auth-pass" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg border text-xs font-inter bg-transparent outline-none num-ltr" style="border-color: var(--border-gold); color: var(--text-primary);" />
+            </div>
+            <div id="admin-auth-error" class="hidden text-[11px] font-bold text-rose-400 bg-rose-950/50 border border-rose-500/40 rounded-lg px-2.5 py-1.5 text-center"></div>
+            <button id="btn-auth-submit" type="submit" class="w-full py-2.5 rounded-lg text-xs font-extrabold cursor-pointer transition hover:opacity-90" style="background: var(--accent); color: #16100a;">
+              تسجيل الدخول والتحكم
+            </button>
+          </form>
+          <button id="btn-auth-hide-drawer" type="button" class="text-[11px] underline cursor-pointer" style="color: var(--text-muted);">
+            مشاهدة الشاشة فقط (إخفاء لوحة التحكم)
+          </button>
+        </div>
+      </div>
       <!-- Admin Header -->
       <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-gold);">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -449,8 +481,8 @@
           <div class="leading-tight min-w-0">
             <div class="text-sm font-extrabold truncate" style="color: var(--text-primary);">لوحة التحكم الكاملة</div>
             <div class="text-[11px] font-inter flex items-center gap-1.5 truncate" style="color: var(--text-muted);">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>Admin • Live Sync</span>
+              <span id="fb-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="fb-status-text">Firebase Connecting...</span>
             </div>
           </div>
         </div>
@@ -894,6 +926,17 @@
             <button id="btn-trigger-fullscreen" type="button" class="w-full py-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer" style="border-color: var(--border-gold); color: var(--accent-bright);">
               <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> ملء الشاشة (Full Screen)
             </button>
+            <div class="p-2.5 rounded-lg border space-y-1.5 text-[11px]" style="border-color: var(--border-gold); background: rgba(0,0,0,0.18);">
+              <div class="flex items-center justify-between">
+                <span class="font-bold" style="color: var(--accent-bright);">مزامنة Firebase المباشرة</span>
+                <span id="fb-settings-badge" class="font-inter text-[10px] font-bold text-amber-300">Connecting</span>
+              </div>
+              <div class="font-inter text-[10px]" style="color: var(--text-muted);">Project: screen-670c2 • Doc: stage_control/live</div>
+              <div class="flex items-center justify-between pt-1 border-t" style="border-color: rgba(255,255,255,0.08);">
+                <span id="fb-auth-user" class="font-inter text-[10px] truncate max-w-[190px]" style="color: var(--text-secondary);">غير مسجل</span>
+                <button id="btn-auth-logout" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded border cursor-pointer hover:opacity-80" style="border-color: rgba(239,68,68,0.45); color: #fca5a5;">تسجيل الخروج</button>
+              </div>
+            </div>
             <button id="btn-reset-default-slides" type="button" class="w-full py-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer" style="border-color: rgba(239,68,68,0.45); color: #fca5a5;">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> استعادة الشرائح الافتراضية (ملف PDF)
             </button>
@@ -1132,7 +1175,8 @@
       timerRunning: false,
       timerEndEpoch: null,
       timerExpired: false,
-      lastStamp: null // { text, tone, id }
+      lastStamp: null, // { text, tone, id }
+      confettiId: 0
     };
 
     let state = loadState();
@@ -1173,26 +1217,157 @@
       return Object.assign({}, defaultState);
     }
 
-    function persistAndBroadcast(skipSound = false) {
+    /* ============================================================
+       FIREBASE REAL-TIME CLOUD FIRESTORE SYNC (screen-670c2)
+       ============================================================ */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCAfa0ng8NeJuDYEhpFIXahgRVWcSaLj-o",
+      authDomain: "screen-670c2.firebaseapp.com",
+      projectId: "screen-670c2",
+      storageBucket: "screen-670c2.firebasestorage.app",
+      messagingSenderId: "1057329253716",
+      appId: "1:1057329253716:web:b61409cbdb355accda8cc1",
+      measurementId: "G-WJJ39LYJ99"
+    };
+    const CLIENT_ID = 'cli_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    let fbDb = null;
+    let fbAuth = null;
+    let fbUser = null;
+    let fbDocRef = null;
+    let fbUnsub = null;
+    let fbWriteTimer = null;
+    let fbReady = false;
+
+    function updateAuthUI() {
+      const gate = document.getElementById('admin-auth-gate');
+      const userLbl = document.getElementById('fb-auth-user');
+      if (gate) {
+        gate.classList.toggle('hidden', !!fbUser);
+      }
+      if (userLbl) {
+        userLbl.textContent = fbUser ? (fbUser.email || 'Admin') : 'غير مسجل';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setFbStatus(status, label) {
+      const dot = document.getElementById('fb-status-dot');
+      const txt = document.getElementById('fb-status-text');
+      const badge = document.getElementById('fb-settings-badge');
+      if (txt) txt.textContent = label;
+      if (badge) badge.textContent = label;
+      if (dot) {
+        dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+          status === 'online' ? 'bg-emerald-400' :
+          status === 'error' ? 'bg-rose-400' : 'bg-amber-400 animate-pulse'
+        );
+      }
+      if (badge) {
+        badge.className = 'font-inter text-[10px] font-bold ' + (
+          status === 'online' ? 'text-emerald-400' :
+          status === 'error' ? 'text-rose-400' : 'text-amber-300'
+        );
+      }
+    }
+
+    function initFirebaseLiveSync() {
+      try {
+        if (typeof firebase === 'undefined' || !firebase.initializeApp || !firebase.firestore) {
+          setFbStatus('error', 'Offline (Local Sync)');
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        fbDb = firebase.firestore();
+        if (typeof firebase.auth === 'function') {
+          fbAuth = firebase.auth();
+          fbAuth.onAuthStateChanged((user) => {
+            fbUser = user || null;
+            updateAuthUI();
+            if (fbUser) {
+              setFbStatus('online', 'Firebase Live • Admin');
+            }
+          });
+        }
+        const room = (urlParams.get('room') || 'live').replace(/[^a-zA-Z0-9_-]/g, '') || 'live';
+        fbDocRef = fbDb.collection('stage_control').doc(room);
+
+        fbUnsub = fbDocRef.onSnapshot(
+          (snap) => {
+            fbReady = true;
+            setFbStatus('online', fbUser ? ('Firebase Live • Admin') : ('Firebase Live • Read'));
+            if (!snap.exists) {
+              if (viewMode !== 'stage' && fbUser) {
+                writeStateToFirebaseNow();
+              }
+              return;
+            }
+            const data = snap.data();
+            if (!data || data._senderId === CLIENT_ID) return;
+            applyRemoteState(data);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+          },
+          (err) => {
+            fbReady = false;
+            const msg = (err && err.code === 'permission-denied')
+              ? 'Firestore Rules Blocked'
+              : 'Offline (Local Sync)';
+            setFbStatus('error', msg);
+            if (err && err.code === 'permission-denied') {
+              toast('تحقق من قواعد Firestore (allow read, write)');
+            }
+          }
+        );
+      } catch (err) {
+        setFbStatus('error', 'Offline (Local Sync)');
+      }
+    }
+
+    function writeStateToFirebaseNow() {
+      if (!fbDocRef || !fbUser) return;
+      try {
+        const cleanPayload = JSON.parse(JSON.stringify(state));
+        cleanPayload._senderId = CLIENT_ID;
+        cleanPayload._updatedAt = Date.now();
+        fbDocRef.set(cleanPayload).catch((err) => {
+          if (err && err.code === 'permission-denied') {
+            setFbStatus('error', 'Firestore Rules Blocked');
+          }
+        });
+      } catch (err) {}
+    }
+
+    function persistAndBroadcast(debounceMs = 0) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {}
       if (bc) {
         try { bc.postMessage({ type: 'STATE_SYNC', payload: state }); } catch (err) {}
       }
-      if (!skipSound) {
-        // placeholder hook
+      if (fbDocRef) {
+        if (fbWriteTimer) clearTimeout(fbWriteTimer);
+        if (debounceMs > 0) {
+          fbWriteTimer = setTimeout(() => { writeStateToFirebaseNow(); }, debounceMs);
+        } else {
+          writeStateToFirebaseNow();
+        }
       }
     }
 
     function applyRemoteState(next) {
       const prevSlide = state.slideIndex;
       const prevStampId = state.lastStamp ? state.lastStamp.id : null;
+      const prevConfettiId = state.confettiId || 0;
       state = Object.assign({}, defaultState, next);
+      ensureSlidesInit();
       applyTheme();
       syncAllUI(prevSlide !== state.slideIndex);
       if (state.lastStamp && state.lastStamp.id !== prevStampId) {
         showStampOnStage(state.lastStamp.text, state.lastStamp.tone);
+      }
+      if (state.confettiId && state.confettiId !== prevConfettiId) {
+        fireConfetti();
       }
     }
 
@@ -1263,10 +1438,9 @@
     function sfxCelebration() {
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((n, i) => playTone(n, 0.5, 'triangle', 0.13, i * 0.08));
+      state.confettiId = Date.now();
       fireConfetti();
-      if (bc) {
-        try { bc.postMessage({ type: 'CONFETTI' }); } catch (err) {}
-      }
+      persistAndBroadcast();
     }
 
     function fireConfetti() {
@@ -2347,6 +2521,44 @@
       document.getElementById('hud-fullscreen').addEventListener('click', toggleFullscreen);
       document.getElementById('hud-admin').addEventListener('click', () => toggleAdminDrawer());
       document.getElementById('btn-close-admin').addEventListener('click', () => toggleAdminDrawer(false));
+      document.getElementById('btn-auth-hide-drawer').addEventListener('click', () => toggleAdminDrawer(false));
+
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('inp-auth-email').value.trim();
+        const pass = document.getElementById('inp-auth-pass').value;
+        const errEl = document.getElementById('admin-auth-error');
+        const subBtn = document.getElementById('btn-auth-submit');
+        errEl.classList.add('hidden');
+        if (!fbAuth) {
+          errEl.textContent = 'تعذر الاتصال بخدمة Firebase Auth';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        subBtn.disabled = true;
+        subBtn.textContent = 'جاري التحقق...';
+        fbAuth.signInWithEmailAndPassword(email, pass)
+          .then(() => {
+            document.getElementById('inp-auth-pass').value = '';
+            toast('تم تسجيل دخول المشرف بنجاح');
+          })
+          .catch((err) => {
+            errEl.textContent = (err && (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found'))
+              ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+              : ('خطأ: ' + (err.message || 'تعذر تسجيل الدخول'));
+            errEl.classList.remove('hidden');
+          })
+          .finally(() => {
+            subBtn.disabled = false;
+            subBtn.textContent = 'تسجيل الدخول والتحكم';
+          });
+      });
+
+      document.getElementById('btn-auth-logout').addEventListener('click', () => {
+        if (fbAuth) {
+          fbAuth.signOut().then(() => toast('تم تسجيل الخروج')).catch(() => {});
+        }
+      });
 
       // Pop-out Stage Window (Projector Sync)
       document.getElementById('btn-popout-stage').addEventListener('click', () => {
@@ -2662,7 +2874,7 @@
       document.getElementById('inp-participant-name').value = state.participantName || '';
       document.getElementById('inp-participant-name').addEventListener('input', (e) => {
         state.participantName = e.target.value;
-        persistAndBroadcast();
+        persistAndBroadcast(180);
         renderStage(false);
       });
 
@@ -2832,6 +3044,7 @@
       applyTheme();
       bindEvents();
       syncAllUI(true);
+      initFirebaseLiveSync();
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(tickLoop, 120);
     });
