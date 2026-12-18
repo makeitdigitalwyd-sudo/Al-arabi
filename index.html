@@ -640,8 +640,11 @@
             <div class="flex items-center justify-between gap-1.5 mb-2">
               <span class="text-[11px] font-bold" style="color: var(--text-muted);">شاشات البرنامج</span>
               <div class="flex items-center gap-1.5">
+                <button id="btn-lock-edits" type="button" title="قفل تعديل وحذف وإعادة ترتيب الشرائح" class="text-[10px] font-bold px-2 py-1 rounded-md border flex items-center gap-1 cursor-pointer transition" style="border-color: var(--border-gold); color: var(--text-primary);">
+                  <i data-lucide="unlock" class="w-3 h-3"></i><span>قفل التعديل</span>
+                </button>
                 <button id="btn-open-add-screen" type="button" class="text-[10px] font-extrabold px-2.5 py-1 rounded-md cursor-pointer transition hover:opacity-90" style="background: var(--accent); color: #16100a;">+ إضافة شاشة</button>
-                <button id="btn-blackout" type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-md border cursor-pointer transition" style="border-color: var(--border-gold); color: var(--text-primary);">تعتيم الشاشة</button>
+                <button id="btn-blackout" type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-md border cursor-pointer transition" style="border-color: var(--border-gold); color: var(--text-primary);">تعتيم</button>
               </div>
             </div>
             <div id="admin-slides-list" class="space-y-2"></div>
@@ -766,6 +769,10 @@
               <button id="btn-add-team" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer shrink-0" style="background: var(--accent); color: #16100a;">+ إضافة</button>
             </div>
 
+            <label class="flex items-center justify-between text-[11px] cursor-pointer pt-1 border-t" style="border-color: rgba(255,255,255,0.08); color: var(--text-secondary);">
+              <span>إظهار لوحة النقاط حتى أثناء عمل المؤقت</span>
+              <input id="chk-score-with-timer" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
+            </label>
             <button id="btn-open-quiz-mode" type="button" class="w-full py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer transition hover:opacity-85" style="border-color: var(--accent); color: var(--accent-bright);">
               عرض لوحة المسابقة الشاملة (مؤقت + نقاط + سؤال)
             </button>
@@ -806,11 +813,15 @@
           <!-- Who Am I / Revise Quiz 15 Questions Tracker (Red & Green Color-Coded!) -->
           <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--border-gold); background: var(--bg-surface);">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold" style="color: var(--accent-bright);">عدّاد الأسئلة / المراجعة (١٥ سؤالًا)</span>
+              <span id="adm-whoami-title" class="text-xs font-bold" style="color: var(--accent-bright);">عدّاد الأسئلة / المراجعة (15 سؤالًا)</span>
               <label class="flex items-center gap-1.5 text-[11px] cursor-pointer">
                 <span>إظهار</span>
                 <input id="chk-show-whoami-tracker" type="checkbox" checked class="accent-amber-500 w-3.5 h-3.5" />
               </label>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 items-center">
+              <label class="text-[11px]" style="color: var(--text-muted);">عدد الأسئلة الإجمالي:</label>
+              <input id="inp-whoami-total" type="number" min="1" max="50" value="15" class="w-full px-2 py-1 rounded-lg border text-xs font-black num-ltr bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--accent-bright);" />
             </div>
             <label class="flex items-center justify-between text-[11px] cursor-pointer" style="color: var(--text-muted);">
               <span>إظهار العدّاد على كل الشاشات</span>
@@ -838,12 +849,26 @@
             </div>
           </div>
 
-          <!-- Speed Challenge (8 Questions Grid) -->
+          <!-- Speed Challenge Tracker (Fully Editable Title + Count + Visibility!) -->
           <div class="p-3 rounded-xl border space-y-2.5" style="border-color: var(--border-gold); background: var(--bg-surface);">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold" style="color: var(--accent-bright);">تتبع «تحدي السرعة» (٨ أسئلة)</span>
-              <button id="btn-speed-reset" type="button" class="text-[10px] underline cursor-pointer" style="color: var(--accent);">إعادة</button>
+              <span id="adm-speed-title-lbl" class="text-xs font-bold" style="color: var(--accent-bright);">تتبع «تحدي السرعة» (8 أسئلة)</span>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center gap-1 text-[10px] cursor-pointer">
+                  <span>إظهار</span>
+                  <input id="chk-show-speed-tracker" type="checkbox" checked class="accent-amber-500 w-3.5 h-3.5" />
+                </label>
+                <button id="btn-speed-reset" type="button" class="text-[10px] underline cursor-pointer" style="color: var(--accent);">إعادة</button>
+              </div>
             </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="inp-speed-title" type="text" placeholder="اسم التتبع" value="تحدي السرعة" class="col-span-2 px-2 py-1 rounded-lg border text-[11px] font-bold bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--text-primary);" />
+              <input id="inp-speed-total" type="number" min="1" max="30" value="8" title="عدد الأسئلة" class="w-full px-2 py-1 rounded-lg border text-xs font-black num-ltr bg-transparent outline-none" style="border-color: var(--border-gold); color: var(--accent-bright);" />
+            </div>
+            <label class="flex items-center justify-between text-[10px] cursor-pointer" style="color: var(--text-muted);">
+              <span>إظهار تتبع السرعة على كل الشاشات</span>
+              <input id="chk-speed-all-slides" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" />
+            </label>
             <div id="adm-speed-grid" class="grid grid-cols-4 gap-1.5 num-ltr"></div>
             <div class="flex items-center justify-between text-[10px]" style="color: var(--text-muted);">
               <span>اضغط للتبديل: انتظار ← صحيح ← تجاوز ← خطأ</span>
@@ -1151,10 +1176,17 @@
       autoFocusOnStart: true,
       showParticipant: false,
       participantName: '',
+      lockEdits: false,
+      showScoreWithTimer: false,
       showWhoamiTracker: true,
       trackerOnAllSlides: false,
+      whoamiTotal: 15,
       whoamiCount: 0,
       whoamiStatus: Array(15).fill('pending'), // pending | correct | wrong | neutral
+      showSpeedTracker: true,
+      speedOnAllSlides: false,
+      speedTitle: 'تحدي السرعة',
+      speedTotal: 8,
       slides: null, // unified editable array seeded from SLIDES
       customScreens: [], // legacy migration
       finalVerdict: null, // { type: 'correct' | 'wrong', answer: '' }
@@ -1655,6 +1687,16 @@
       return JSON.parse(JSON.stringify(SLIDES));
     }
 
+    function normalizeStatusArray(arr, targetLen) {
+      const len = Math.max(1, Number(targetLen) || 1);
+      const src = Array.isArray(arr) ? arr : [];
+      const out = Array(len).fill('pending');
+      for (let i = 0; i < Math.min(len, src.length); i++) {
+        out[i] = src[i] || 'pending';
+      }
+      return out;
+    }
+
     function ensureSlidesInit() {
       if (!Array.isArray(state.slides) || state.slides.length === 0) {
         const legacy = Array.isArray(state.customScreens) ? state.customScreens : [];
@@ -1871,6 +1913,22 @@
                 <div id="stage-timer-sub" class="text-sm md:text-lg font-bold mt-2" style="color: var(--text-muted);">جاهز للبدء</div>
               </div>
             </div>
+            ${state.showScoreWithTimer ? `
+              <div class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${Math.min(4, Math.max(2, state.teams.length))} gap-2.5 px-2">
+                ${state.teams.map((t) => {
+                  const isActive = t.id === state.activeTeamId;
+                  return `
+                    <div class="stage-glass rounded-2xl px-4 py-2.5 border-2 flex items-center justify-between gap-2" style="border-color: ${isActive ? 'var(--accent)' : 'var(--border-gold)'};">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        ${isActive ? `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>` : ''}
+                        <span class="font-cairo font-extrabold text-sm md:text-base truncate" style="color: var(--text-primary);">${escapeHtml(t.name)}</span>
+                      </div>
+                      <span class="font-cairo font-black text-2xl md:text-3xl num-ltr shrink-0" style="color: ${isActive ? 'var(--accent-bright)' : 'var(--text-secondary)'};">${t.score || 0}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
             ${trackerHtml}
           </div>
         `;
@@ -2071,17 +2129,21 @@
     }
 
     function renderActiveTrackerOnStage(slide, forceShow = false) {
-      const statuses = Array.isArray(state.whoamiStatus) && state.whoamiStatus.length === 15
-        ? state.whoamiStatus
-        : Array(15).fill('pending');
+      const qTotal = Math.max(1, Math.min(50, Number(state.whoamiTotal) || 15));
+      const statuses = normalizeStatusArray(state.whoamiStatus, qTotal);
       const showQuizTracker = forceShow || (state.showWhoamiTracker && (slide.tracker === 'whoami' || state.trackerOnAllSlides || (slide.widgets && slide.widgets.questionCounter)));
+      const sTotal = Math.max(1, Math.min(30, Number(state.speedTotal) || 8));
+      const sStatuses = normalizeStatusArray(state.speedStatus, sTotal);
+      const showSpeed = state.showSpeedTracker !== false && (slide.tracker === 'speed' || state.speedOnAllSlides);
+
+      let parts = [];
       if (showQuizTracker) {
         const greenCount = statuses.filter(x => x === 'correct').length;
         const redCount = statuses.filter(x => x === 'wrong').length;
-        return `
+        parts.push(`
           <div class="stage-glass px-5 py-3 rounded-2xl flex flex-col items-center gap-2.5 border max-w-full" style="border-color: var(--border-gold);">
             <div class="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-xs md:text-sm font-bold">
-              <span style="color: var(--text-muted);">الأسئلة: <strong class="num-ltr text-base md:text-lg" style="color: var(--accent-bright);">${state.whoamiCount} / 15</strong></span>
+              <span style="color: var(--text-muted);">الأسئلة: <strong class="num-ltr text-base md:text-lg" style="color: var(--accent-bright);">${Math.min(state.whoamiCount || 0, qTotal)} / ${qTotal}</strong></span>
               <span class="px-2.5 py-0.5 rounded-full bg-emerald-600/25 border border-emerald-400/50 text-emerald-300 num-ltr">صحيح: ${greenCount}</span>
               <span class="px-2.5 py-0.5 rounded-full bg-rose-600/25 border border-rose-400/50 text-rose-300 num-ltr">خطأ: ${redCount}</span>
             </div>
@@ -2090,18 +2152,18 @@
                 let bg = 'rgba(255,255,255,0.10)', border = 'rgba(255,255,255,0.22)', color = 'var(--text-muted)';
                 if (st === 'correct') { bg = '#059669'; border = '#6ee7b7'; color = '#ffffff'; }
                 else if (st === 'wrong') { bg = '#dc2626'; border = '#fca5a5'; color = '#ffffff'; }
-                else if (st === 'neutral' || i < state.whoamiCount) { bg = 'rgba(212,175,106,0.35)'; border = 'var(--accent)'; color = 'var(--accent-bright)'; }
+                else if (st === 'neutral' || i < (state.whoamiCount || 0)) { bg = 'rgba(212,175,106,0.35)'; border = 'var(--accent)'; color = 'var(--accent-bright)'; }
                 return `<span class="w-7 h-7 md:w-8 md:h-8 rounded-full border-2 flex items-center justify-center text-xs md:text-sm font-black transition-all shadow-sm" style="background:${bg};border-color:${border};color:${color};">${i + 1}</span>`;
               }).join('')}
             </div>
           </div>
-        `;
+        `);
       }
-      if (slide.tracker === 'speed') {
-        return `
-          <div class="stage-glass px-5 py-3 rounded-2xl inline-flex flex-wrap items-center justify-center gap-2 border" style="border-color: var(--border-gold);">
-            <span class="text-xs font-bold ml-1" style="color: var(--text-muted);">حالة الأسئلة:</span>
-            ${state.speedStatus.map((st, i) => {
+      if (showSpeed) {
+        parts.push(`
+          <div class="stage-glass px-5 py-3 rounded-2xl inline-flex flex-wrap items-center justify-center gap-2 border max-w-full" style="border-color: var(--border-gold);">
+            <span class="text-xs font-bold ml-1" style="color: var(--accent-bright);">${escapeHtml(state.speedTitle || 'تحدي السرعة')} (${sTotal}):</span>
+            ${sStatuses.map((st, i) => {
               let cls = 'border-white/20 text-white/60 bg-white/5';
               let mark = '';
               if (st === 'correct') { cls = 'border-emerald-400 bg-emerald-600/80 text-white'; mark = ' ✓'; }
@@ -2110,7 +2172,10 @@
               return `<span class="px-3 py-1 rounded-xl border text-xs md:text-sm font-black num-ltr ${cls}">${i + 1}${mark}</span>`;
             }).join('')}
           </div>
-        `;
+        `);
+      }
+      if (parts.length > 0) {
+        return `<div class="flex flex-col items-center gap-2.5 max-w-full">${parts.join('')}</div>`;
       }
       return '';
     }
@@ -2135,7 +2200,7 @@
               </button>
               ${idx === state.slideIndex ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full shrink-0" style="background: rgba(16,185,129,0.2); color: #34d399;">مباشر</span>` : ''}
             </div>
-            <div class="flex items-center justify-end gap-1 pt-1 border-t" style="border-color: rgba(255,255,255,0.06);">
+            <div class="${state.lockEdits ? 'hidden' : 'flex'} items-center justify-end gap-1 pt-1 border-t" style="border-color: rgba(255,255,255,0.06);">
               <button type="button" data-insert-after="${idx}" title="إضافة شاشة بعد هذه" class="h-6 px-1.5 rounded border text-[10px] font-bold flex items-center gap-0.5 cursor-pointer hover:opacity-80" style="border-color: var(--border-gold); color: var(--accent-bright);"><i data-lucide="plus" class="w-3 h-3"></i><span>إدراج</span></button>
               <button type="button" data-move-up="${idx}" title="تحريك لأعلى" class="w-6 h-6 rounded border flex items-center justify-center cursor-pointer hover:opacity-80 ${idx === 0 ? 'opacity-30' : ''}" style="border-color: var(--border-gold); color: var(--text-secondary);" ${idx === 0 ? 'disabled' : ''}><i data-lucide="arrow-up" class="w-3 h-3"></i></button>
               <button type="button" data-move-down="${idx}" title="تحريك لأسفل" class="w-6 h-6 rounded border flex items-center justify-center cursor-pointer hover:opacity-80 ${idx === allSlides.length - 1 ? 'opacity-30' : ''}" style="border-color: var(--border-gold); color: var(--text-secondary);" ${idx === allSlides.length - 1 ? 'disabled' : ''}><i data-lucide="arrow-down" class="w-3 h-3"></i></button>
@@ -2200,6 +2265,24 @@
             toast('تم حذف الشاشة');
           });
         });
+      }
+
+      // Lock Edits Button State
+      const lockBtn = document.getElementById('btn-lock-edits');
+      const addSlideBtn = document.getElementById('btn-open-add-screen');
+      const resetSlidesBtn = document.getElementById('btn-reset-default-slides');
+      if (lockBtn) {
+        lockBtn.innerHTML = state.lockEdits
+          ? `<i data-lucide="lock" class="w-3 h-3"></i><span>مقفول</span>`
+          : `<i data-lucide="unlock" class="w-3 h-3"></i><span>قفل التعديل</span>`;
+        lockBtn.style.borderColor = state.lockEdits ? '#f59e0b' : 'var(--border-gold)';
+        lockBtn.style.background = state.lockEdits ? 'rgba(245,158,11,0.22)' : 'transparent';
+        lockBtn.style.color = state.lockEdits ? '#fcd34d' : 'var(--text-primary)';
+      }
+      if (addSlideBtn) addSlideBtn.classList.toggle('hidden', !!state.lockEdits);
+      if (resetSlidesBtn) {
+        resetSlidesBtn.disabled = !!state.lockEdits;
+        resetSlidesBtn.classList.toggle('opacity-40', !!state.lockEdits);
       }
 
       // Render Admin Teams / Scoreboard Controls
@@ -2288,14 +2371,18 @@
         }
       }
 
-      // Who Am I / Revise Quiz Counter + 15 Color-Coded Grid
-      if (!Array.isArray(state.whoamiStatus) || state.whoamiStatus.length !== 15) {
-        state.whoamiStatus = Array(15).fill('pending');
-      }
+      // Who Am I / Revise Quiz Counter + Dynamic N Color-Coded Grid
+      const qTotal = Math.max(1, Math.min(50, Number(state.whoamiTotal) || 15));
+      state.whoamiStatus = normalizeStatusArray(state.whoamiStatus, qTotal);
+      if ((state.whoamiCount || 0) > qTotal) state.whoamiCount = qTotal;
       const greenC = state.whoamiStatus.filter(x => x === 'correct').length;
       const redC = state.whoamiStatus.filter(x => x === 'wrong').length;
+      const wTitleEl = document.getElementById('adm-whoami-title');
+      if (wTitleEl) wTitleEl.textContent = `عدّاد الأسئلة / المراجعة (${qTotal} سؤالًا)`;
+      const inpWTot = document.getElementById('inp-whoami-total');
+      if (inpWTot && document.activeElement !== inpWTot) inpWTot.value = qTotal;
       const wc = document.getElementById('adm-whoami-count');
-      if (wc) wc.textContent = `${state.whoamiCount} / 15`;
+      if (wc) wc.textContent = `${state.whoamiCount || 0} / ${qTotal}`;
       const wt = document.getElementById('adm-whoami-tally');
       if (wt) wt.textContent = `أخضر: ${greenC} • أحمر: ${redC}`;
 
@@ -2340,7 +2427,16 @@
         }
       }
 
-      // Speed Grid
+      // Speed Grid (Dynamic count & editable title!)
+      const sTotal = Math.max(1, Math.min(30, Number(state.speedTotal) || 8));
+      state.speedStatus = normalizeStatusArray(state.speedStatus, sTotal);
+      const sTitleLbl = document.getElementById('adm-speed-title-lbl');
+      if (sTitleLbl) sTitleLbl.textContent = `تتبع «${state.speedTitle || 'تحدي السرعة'}» (${sTotal})`;
+      const inpSTitle = document.getElementById('inp-speed-title');
+      if (inpSTitle && document.activeElement !== inpSTitle) inpSTitle.value = state.speedTitle || 'تحدي السرعة';
+      const inpSTot = document.getElementById('inp-speed-total');
+      if (inpSTot && document.activeElement !== inpSTot) inpSTot.value = sTotal;
+
       const sg = document.getElementById('adm-speed-grid');
       if (sg) {
         sg.innerHTML = state.speedStatus.map((st, idx) => {
@@ -2387,6 +2483,9 @@
       setChk('chk-show-participant', state.showParticipant);
       setChk('chk-show-whoami-tracker', state.showWhoamiTracker);
       setChk('chk-tracker-all-slides', state.trackerOnAllSlides);
+      setChk('chk-score-with-timer', state.showScoreWithTimer);
+      setChk('chk-show-speed-tracker', state.showSpeedTracker !== false);
+      setChk('chk-speed-all-slides', state.speedOnAllSlides);
       setChk('chk-particles', state.particles);
       setChk('chk-sound-enabled', state.soundEnabled);
       setChk('chk-hide-footer', state.hideFooter);
@@ -2879,8 +2978,17 @@
       });
 
       // Who Am I Tracker
+      document.getElementById('inp-whoami-total').addEventListener('change', (e) => {
+        const val = Math.max(1, Math.min(50, Number(e.target.value) || 15));
+        state.whoamiTotal = val;
+        state.whoamiStatus = normalizeStatusArray(state.whoamiStatus, val);
+        state.whoamiCount = Math.min(state.whoamiCount || 0, val);
+        persistAndBroadcast();
+        syncAllUI(false);
+      });
       document.getElementById('btn-q-plus').addEventListener('click', () => {
-        state.whoamiCount = Math.min(15, state.whoamiCount + 1);
+        const qTotal = Math.max(1, Math.min(50, Number(state.whoamiTotal) || 15));
+        state.whoamiCount = Math.min(qTotal, (state.whoamiCount || 0) + 1);
         persistAndBroadcast();
         syncAllUI(false);
       });
@@ -2890,30 +2998,33 @@
         syncAllUI(false);
       });
       document.getElementById('btn-q-next-green').addEventListener('click', () => {
-        if (!Array.isArray(state.whoamiStatus) || state.whoamiStatus.length !== 15) state.whoamiStatus = Array(15).fill('pending');
+        const qTotal = Math.max(1, Math.min(50, Number(state.whoamiTotal) || 15));
+        state.whoamiStatus = normalizeStatusArray(state.whoamiStatus, qTotal);
         const idx = state.whoamiStatus.findIndex(x => x === 'pending');
         if (idx !== -1) {
           state.whoamiStatus[idx] = 'correct';
-          state.whoamiCount = Math.max(state.whoamiCount, idx + 1);
+          state.whoamiCount = Math.max(state.whoamiCount || 0, idx + 1);
           sfxYes();
           persistAndBroadcast();
           syncAllUI(false);
         }
       });
       document.getElementById('btn-q-next-red').addEventListener('click', () => {
-        if (!Array.isArray(state.whoamiStatus) || state.whoamiStatus.length !== 15) state.whoamiStatus = Array(15).fill('pending');
+        const qTotal = Math.max(1, Math.min(50, Number(state.whoamiTotal) || 15));
+        state.whoamiStatus = normalizeStatusArray(state.whoamiStatus, qTotal);
         const idx = state.whoamiStatus.findIndex(x => x === 'pending');
         if (idx !== -1) {
           state.whoamiStatus[idx] = 'wrong';
-          state.whoamiCount = Math.max(state.whoamiCount, idx + 1);
+          state.whoamiCount = Math.max(state.whoamiCount || 0, idx + 1);
           sfxNo();
           persistAndBroadcast();
           syncAllUI(false);
         }
       });
       document.getElementById('btn-q-reset').addEventListener('click', () => {
+        const qTotal = Math.max(1, Math.min(50, Number(state.whoamiTotal) || 15));
         state.whoamiCount = 0;
-        state.whoamiStatus = Array(15).fill('pending');
+        state.whoamiStatus = Array(qTotal).fill('pending');
         persistAndBroadcast();
         syncAllUI(false);
       });
@@ -2947,11 +3058,36 @@
         triggerStamp('لا ✗', 'no');
       });
 
-      // Speed reset
-      document.getElementById('btn-speed-reset').addEventListener('click', () => {
-        state.speedStatus = ['pending', 'pending', 'pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
+      // Speed Tracker editable title, count & reset
+      document.getElementById('inp-speed-title').addEventListener('input', (e) => {
+        state.speedTitle = e.target.value;
+        persistAndBroadcast(180);
+        renderStage(false);
+        const lbl = document.getElementById('adm-speed-title-lbl');
+        if (lbl) lbl.textContent = `تتبع «${state.speedTitle || 'تحدي السرعة'}» (${state.speedTotal || 8})`;
+      });
+      document.getElementById('inp-speed-total').addEventListener('change', (e) => {
+        const val = Math.max(1, Math.min(30, Number(e.target.value) || 8));
+        state.speedTotal = val;
+        state.speedStatus = normalizeStatusArray(state.speedStatus, val);
         persistAndBroadcast();
         syncAllUI(false);
+      });
+      document.getElementById('btn-speed-reset').addEventListener('click', () => {
+        const sTotal = Math.max(1, Math.min(30, Number(state.speedTotal) || 8));
+        state.speedStatus = Array(sTotal).fill('pending');
+        persistAndBroadcast();
+        syncAllUI(false);
+      });
+
+      // Lock / Unlock Edits toggle
+      document.getElementById('btn-lock-edits').addEventListener('click', () => {
+        state.lockEdits = !state.lockEdits;
+        const addCard = document.getElementById('add-screen-card');
+        if (state.lockEdits && addCard) addCard.classList.add('hidden');
+        persistAndBroadcast();
+        syncAllUI(false);
+        toast(state.lockEdits ? 'تم قفل تعديل الشرائح' : 'تم فتح التعديل');
       });
 
       // Custom Announcement
@@ -3000,6 +3136,9 @@
       bindChk('chk-show-participant', 'showParticipant', true);
       bindChk('chk-show-whoami-tracker', 'showWhoamiTracker', true);
       bindChk('chk-tracker-all-slides', 'trackerOnAllSlides', true);
+      bindChk('chk-score-with-timer', 'showScoreWithTimer', true);
+      bindChk('chk-show-speed-tracker', 'showSpeedTracker', true);
+      bindChk('chk-speed-all-slides', 'speedOnAllSlides', true);
       bindChk('chk-particles', 'particles', false);
       bindChk('chk-sound-enabled', 'soundEnabled', true);
       bindChk('chk-hide-footer', 'hideFooter', true);
